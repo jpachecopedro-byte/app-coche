@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '4.5';
-const NOVEDADES = 'Los viajes de «X veces por semana o al mes» ya se cuentan como viajes enteros en días fijos.';
+const APP_VERSION = '4.6';
+const NOVEDADES = 'Ya puedes deshacer el «Hecho hoy» de un viaje.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();
@@ -86,6 +86,7 @@ const ACT = {
   delTrip: async b => { if (!await ask('¿Borrar este viaje habitual?', 'Borrar', true)) return; S.trips = S.trips.filter(x => x.id !== b.dataset.id); commit(); },
   newLog: () => openLog(), log: b => openLog(b.dataset.id),
   logFromTrip: b => openLog(null, S.trips.find(x => x.id === b.dataset.id)),
+  undoTripToday: async b => { const l = S.log.find(x => x.tplId === b.dataset.id && x.date === today()); if (!l || !await ask('¿Quitar el viaje de hoy del diario? Luego puedes volver a marcarlo.', 'Quitar')) return; S.log = S.log.filter(x => x !== l); save(); render(true); toast('Quitado. Si ya pusiste los km de antes de salir, vuelve a pulsar «Hecho hoy»'); },
   delLog: async b => { if (!await ask('¿Borrar este viaje del diario?', 'Borrar', true)) return; S.log = S.log.filter(x => x.id !== b.dataset.id); commit(); },
   newTask: () => openTask(), editTask: b => openTask(b.dataset.id),
   taskDone: async b => {

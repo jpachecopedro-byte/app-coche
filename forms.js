@@ -205,6 +205,7 @@ function openOdo(id) {
   <p class="sub">${ki.last ? `Último dato: ${fKm(ki.last.km)} (${fDate(ki.last.date)})${ki.est && ki.add >= 1 ? ` · estimado hoy ${fKm(ki.est)}` : ''}` : ''}</p>
   <div class="g2">${fld('od-km', 'Km que marca el coche', numI('od-km', o ? o.km : '', 'step="1" required autofocus'))}${fld('od-date', 'Fecha', inp('od-date', o ? o.date : today(), 'date', 'required'))}</div>
   ${fld('od-note', 'Nota (opcional)', inp('od-note', o ? o.note : ''))}
+  <p class="hint">Los viajes que marques como hechos hoy <b>después</b> de guardar estos km se sumarán. Los que marcaste antes se dan por incluidos.</p>
   ${actions('delOdo', o?.id)}</form>`);
 }
 function saveOdo(f) {
