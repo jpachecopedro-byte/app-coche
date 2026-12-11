@@ -2,7 +2,7 @@
    Cada vez que abres la app con internet, descarga la última versión publicada;
    sin internet, usa la copia guardada. Al publicar cambios, sube también APP_VERSION en js/main.js. */
 const CACHE = 'mi-garaje';
-const SHELL = ['./', 'index.html', 'style.css', 'js/core.js', 'js/ui.js', 'js/report.js', 'js/forms.js', 'js/sync.js', 'js/extra.js', 'js/main.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const SHELL = ['./', 'index.html', 'style.css', 'core.js', 'ui.js', 'report.js', 'forms.js', 'sync.js', 'extra.js', 'main.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 const withTimeout = (p, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms); p.then(r => { clearTimeout(t); res(r); }, err => { clearTimeout(t); rej(err); }); });
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('periodicsync', e => { if (e.tag === 'avisos') e.waitUntil(checkAvisos()); });
 async function checkAvisos() {
   try {
-    importScripts('js/core.js');
+    importScripts('core.js');
     await Store.open();
     S = await loadState(); if (!S) return;
     const sent = new Set((await Store.get('kv', 'notified')) || []);
