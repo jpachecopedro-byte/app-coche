@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '4.6';
-const NOVEDADES = 'Ya puedes deshacer el «Hecho hoy» de un viaje.';
+const APP_VERSION = '4.7';
+const NOVEDADES = 'Km recorridos arreglados: cuentan tus viajes y no las correcciones del primer día.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();

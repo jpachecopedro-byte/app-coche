@@ -125,7 +125,8 @@ function readings(c) {
   byCar(S.fuel, c.id).forEach(f => f.km != null && r.push({ date: f.date, km: f.km, src: 'fuel', id: f.id, at: f.at }));
   byCar(S.maint, c.id).forEach(m => m.km != null && r.push({ date: m.date, km: m.km, src: 'maint', id: m.id, at: m.at }));
   byCar(S.log, c.id).forEach(l => l.endKm != null && r.push({ date: l.date, km: l.endKm, src: 'log', id: l.id, at: l.at }));
-  return r.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.km - b.km);
+  // mismo día: manda el orden en que se apuntaron (at); si no hay hora, el de más km
+  return r.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ((a.at || 0) - (b.at || 0)) || (a.km - b.km));
 }
 const lastExact = c => { const r = readings(c).filter(x => x.date <= today()); return r.length ? r[r.length - 1] : null; };
 const FREQ = { daily: 'Todos los días', weekdays: 'De lunes a viernes', days: 'Días concretos', weekly: 'Veces por semana', monthly: 'Veces al mes' };

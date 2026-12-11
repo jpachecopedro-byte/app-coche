@@ -18,16 +18,38 @@ function kmAt(c, date) {
   if (hasTrips) return l.km + tripKm(c, l.date, date, l.at || 0);
   const rr = realRate(c); return l.km + (rr ? rr * diffDays(l.date, date) : 0);
 }
+/* Km recorridos en un periodo.
+   - trips: lo que dicen tus viajes (habituales en sus días + viajes sueltos del diario), día a día.
+   - real: diferencia entre tus km reales. El primer día que usas la app solo sirve de punto de partida
+     (si corriges los km ese día no cuenta como recorrido).
+   - aprox: lo mayor de los dos. Si tus km reales dicen que has hecho más que tus viajes, mandan ellos. */
+function tripsInRange(c, from, to) {
+  let k = 0; const ts = byCar(S.trips, c.id).filter(t => t.active !== false);
+  for (let d = from; d <= to; d = addDays(d, 1)) ts.forEach(t => k += tripOnDay(t, d));
+  byCar(S.log, c.id).forEach(l => {
+    if (l.date < from || l.date > to) return;
+    const tpl = l.tplId && S.trips.find(x => x.id === l.tplId);
+    if (!(tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0)) k += logKm(l);
+  });
+  return k;
+}
 function periodKm(c, from, to) {
-  const a = kmAt(c, addDays(from, -1)) ?? readings(c).find(x => x.date >= from)?.km, b = kmAt(c, to);
-  const r = readings(c), ra = [...r].reverse().find(x => x.date < from) || r.find(x => x.date >= from), rb = [...r].reverse().find(x => x.date <= to);
-  if (!r.length) { const k = tripKm(c, addDays(from, -1), to); return { aprox: k, real: 0, trips: k }; }
-  return { aprox: a != null && b != null ? Math.max(0, b - a) : 0, real: ra && rb && rb.km >= ra.km ? rb.km - ra.km : 0, trips: tripKm(c, addDays(from, -1), to) };
+  const r = readings(c).filter(x => x.date <= to);
+  let real = 0;
+  if (r.length) {
+    const first = r[0].date, baseList = r.filter(x => x.date < from), setup = r.filter(x => x.date === first);
+    const base = baseList.length ? baseList[baseList.length - 1] : setup[setup.length - 1];
+    const end = r[r.length - 1];
+    if (end.km > base.km && end.date >= from) real = end.km - base.km;
+  }
+  const start = r.length && r[0].date > from ? r[0].date : from; // no cuento días antes de empezar a llevar el coche
+  const trips = tripsInRange(c, byCar(S.trips, c.id).length || byCar(S.log, c.id).length ? (r.length ? start : from) : from, to);
+  return { aprox: Math.max(trips, real), real, trips, days: Math.max(1, diffDays(start, to) + 1) };
 }
 
 /* ----- Ayuda: «?» junto a cada dato ----- */
 const HELP = {
-  aprox: ['Km aproximados', 'Son los km que calculo que lleva el coche hoy. Parto de tu último dato real y le sumo los viajes habituales que tienes programados (por ejemplo, ir al trabajo de lunes a viernes) y los viajes sueltos del diario. Si no tienes viajes, uso tu ritmo de los últimos meses.'],
+  aprox: ['Km aproximados', 'En «Km recorridos» sumo tus viajes (los habituales en sus días y los sueltos del diario); si tus km reales dicen que has hecho más, uso los reales. En el cuentakilómetros, son los km que calculo que lleva el coche hoy. Parto de tu último dato real y le sumo los viajes habituales que tienes programados (por ejemplo, ir al trabajo de lunes a viernes) y los viajes sueltos del diario. Si no tienes viajes, uso tu ritmo de los últimos meses.'],
   reales: ['Km reales', 'Es el último número que has visto tú en el cuentakilómetros: el que pones a mano, al repostar, en el taller o al terminar un viaje del diario. Cada vez que pones uno, los aproximados empiezan a contar desde ahí.'],
   consumo: ['Consumo medio', 'Los litros que gasta el coche cada 100 km. Se calcula entre dos repostajes con el depósito lleno: los litros que echas al llenar divididos por los km que has hecho desde el llenado anterior. Por eso hace falta marcar «He llenado el depósito».'],
   costekm: ['Coste por km', 'Lo que te cuesta cada km: todo lo que has gastado (gasolina y taller) dividido entre los km recorridos. Multiplícalo por 100 y sabrás lo que te cuestan 100 km.'],
