@@ -129,6 +129,9 @@ function readings(c) {
 }
 const lastExact = c => { const r = readings(c).filter(x => x.date <= today()); return r.length ? r[r.length - 1] : null; };
 const FREQ = { daily: 'Todos los días', weekdays: 'De lunes a viernes', days: 'Días concretos', weekly: 'Veces por semana', monthly: 'Veces al mes' };
+// «X veces por semana/mes»: se cuentan viajes enteros en días fijos repartidos, no una media diaria
+const weeklyDays = n => { n = clamp(Math.round(n || 1), 1, 7); const order = [5, 2, 0, 4, 6, 3, 1]; return order.slice(0, n); };
+const monthlyDays = n => { n = clamp(Math.round(n || 1), 1, 28); return Array.from({ length: n }, (_, i) => Math.min(28, Math.round((i + 0.5) * 28 / n))); };
 function tripOnDay(t, ds) {
   if (t.active === false) return 0;
   if (t.start && ds < t.start) return 0;
@@ -138,8 +141,8 @@ function tripOnDay(t, ds) {
     case 'daily': return k;
     case 'weekdays': return wd < 5 ? k : 0;
     case 'days': return (t.days || []).includes(wd) ? k : 0;
-    case 'weekly': return k * (t.times || 1) / 7;
-    case 'monthly': return k * (t.times || 1) * 12 / 365.25;
+    case 'weekly': return weeklyDays(t.times).includes(wd) ? k : 0;
+    case 'monthly': return monthlyDays(t.times).includes(parseD(ds).getDate()) ? k : 0;
   }
   return 0;
 }

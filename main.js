@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '4.4';
-const NOVEDADES = 'Los viajes que marcas como hechos hoy ya suman a los km.';
+const APP_VERSION = '4.5';
+const NOVEDADES = 'Los viajes de «X veces por semana o al mes» ya se cuentan como viajes enteros en días fijos.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();

@@ -263,7 +263,7 @@ function kmBreakdown(c, ki) {
   } else rows.push([`Tu ritmo habitual (${fN(ki.realRate)} km/día × ${plural(ki.days, 'día', 'días')})`, ki.add]);
   return `<details class="panel" style="margin-top:10px"><summary>Cómo calculo los aproximados</summary><p class="hint">Desde tu último dato real (${fKm(last.km)} el ${fDate(last.date)}) sumo:</p><div class="hb">${rows.map(([l, v]) => `<div class="hb-r"><span class="hb-l">${esc(l)}</span><span class="hb-v">+${fKm(v)}</span></div>`).join('') || '<p class="hint">Nada todavía.</p>'}</div><p class="hint">Cuando pongas los km reales, el cálculo vuelve a empezar desde ahí.</p></details>`;
 }
-const freqText = t => t.freq === 'days' ? (t.days || []).slice().sort().map(d => DIA[d]).join(' ') || 'Ningún día' : t.freq === 'weekly' ? `${plural(t.times || 1, 'vez', 'veces')} por semana` : t.freq === 'monthly' ? `${plural(t.times || 1, 'vez', 'veces')} al mes` : FREQ[t.freq] || '';
+const freqText = t => t.freq === 'days' ? (t.days || []).slice().sort().map(d => DIA[d]).join(' ') || 'Ningún día' : t.freq === 'weekly' ? `${plural(t.times || 1, 'vez', 'veces')} por semana (cuento: ${weeklyDays(t.times).slice().sort().map(d => DIA[d]).join(' ')})` : t.freq === 'monthly' ? `${plural(t.times || 1, 'vez', 'veces')} al mes (cuento los días ${monthlyDays(t.times).join(', ')})` : FREQ[t.freq] || '';
 
 /* ---------- Avisos y calendario ---------- */
 V.avisos = () => {
