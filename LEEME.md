@@ -6,7 +6,7 @@ La app es una web instalable: se publica una vez en internet (gratis), se instal
 
 1. Crea una cuenta en github.com si no tienes.
 2. Crea un repositorio nuevo llamado `mi-garaje`, de tipo **Public**.
-3. Pulsa **Add file › Upload files** y arrastra todo el contenido de esta carpeta (index.html, style.css, sw.js, manifest.webmanifest, los iconos y la carpeta `js`). Pulsa **Commit changes**.
+3. Pulsa **Add file › Upload files** y arrastra todo el contenido de esta carpeta (index.html, style.css, sw.js, manifest.webmanifest, los iconos ). Pulsa **Commit changes**.
 4. Ve a **Settings › Pages**. En «Branch» elige `main` y la carpeta `/ (root)`, y pulsa **Save**.
 5. En un minuto tendrás la app en `https://TUUSUARIO.github.io/mi-garaje/`.
 
@@ -34,7 +34,7 @@ En el ordenador se hace igual: abre la dirección en Chrome y pulsa el icono de 
 5. En la app: **Ajustes › Nube**, pega el ID, pulsa **Guardar** y luego **Conectar con Google Drive**.
 6. Haz lo mismo en el ordenador con la misma cuenta de Google. Verás los mismos coches y datos.
 
-Truco: si pegas tu ID en `js/sync.js`, en la línea `const GCFG = { clientId: '' }`, y lo vuelves a subir a GitHub, no tendrás que escribirlo en cada dispositivo.
+Truco: si pegas tu ID en `sync.js`, en la línea `const GCFG = { clientId: '' }`, y lo vuelves a subir a GitHub, no tendrás que escribirlo en cada dispositivo.
 
 ## Cómo funciona la sincronización
 
@@ -52,7 +52,7 @@ La app se actualiza sola: cada vez que la abres con internet descarga la última
 **A mano (2 minutos):**
 1. Descomprime el zip nuevo que te pase Claude.
 2. En GitHub, entra en el repositorio `mi-garaje` y pulsa **Add file › Upload files**.
-3. Arrastra todos los archivos y la carpeta `js` (se sustituyen los antiguos) y pulsa **Commit changes**.
+3. Arrastra todos los archivos (se sustituyen los antiguos) y pulsa **Commit changes**.
 4. Espera un minuto y abre la app: verás el aviso «Actualizada a la versión…». Si tienes prisa, ve a **Ajustes › Versión › Buscar actualización ahora**.
 
 ## Copias

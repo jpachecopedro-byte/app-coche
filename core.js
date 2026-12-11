@@ -462,7 +462,7 @@ async function hydratePhotos(root = document) {
 function demoState() {
   const T = today(); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   const s = blank(); s.demo = true;
-  const a3 = newCar({ brand: 'Audi', model: 'A3 Sedan', version: '1.6 TDI', year: 2016, regDate: '2016-03-15', plate: '1545 JMV', engine: '1.6 TDI, 4 cilindros', cc: 1598, cv: 110, gearbox: 'Manual', color: 'Gris', paint: '#4a5058', tank: 50, tires: '205/55 R16', oil: '5W-30 (VW 507.00)', notes: 'Faros de xenón.', initKm: 161850, initDate: addDays(T, -170) });
+  const a3 = newCar({ brand: 'Audi', model: 'A3 Sedan', version: '1.6 TDI', year: 2016, regDate: '2016-03-15', engine: '1.6 TDI, 4 cilindros', cc: 1598, cv: 110, gearbox: 'Manual', color: 'Gris', paint: '#4a5058', tank: 50, tires: '205/55 R16', oil: '5W-30 (VW 507.00)', notes: 'Faros de xenón.', initKm: 161850, initDate: addDays(T, -170) });
   const tol = newCar({ brand: 'Seat', model: 'Toledo', version: '1.9 TDI', year: 2001, engine: '1.9 TDI, 4 cilindros', cc: 1896, cv: 120, gearbox: 'Manual', color: 'Rojo', paint: '#9b1c1f', tank: 55, initKm: 284900, initDate: addDays(T, -120) });
   const lag = newCar({ brand: 'Renault', model: 'Laguna II', version: '1.9 dCi', year: 2001, engine: '1.9 dCi', cc: 1870, body: 'hatch', color: 'Azul', paint: '#2c4a7a', status: 'venta', initKm: 311400, initDate: addDays(T, -60), notes: 'En venta.' });
   s.cars = [a3, tol, lag]; s.activeCar = a3.id; s.cars.forEach(c => CARCTX[c.id] = c);
@@ -513,7 +513,7 @@ function demoState() {
 /* ===================== Mis coches (lo que el usuario le contó a Claude) ===================== */
 function knownCars() {
   return [
-    newCar({ brand: 'Audi', model: 'A3 Sedan', version: '1.6 TDI', year: 2016, plate: '1545 JMV', fuel: 'Diésel', engine: '1.6 TDI', cv: 110, paint: '#aab3ba', initKm: null, notes: 'Versión base, sin extras. Faros de xenón.' }),
+    newCar({ brand: 'Audi', model: 'A3 Sedan', version: '1.6 TDI', year: 2016, fuel: 'Diésel', engine: '1.6 TDI', cv: 110, paint: '#aab3ba', initKm: null, notes: 'Versión base, sin extras. Faros de xenón.' }),
     newCar({ brand: 'Seat', model: 'Toledo', version: '1.9 TDI', year: 2001, fuel: 'Diésel', engine: '1.9 TDI', cv: 120, paint: '#4a5058', initKm: null, notes: 'Segunda generación (Mk2).' }),
     newCar({ brand: 'Renault', model: 'Laguna II', version: '1.9 dCi', year: 2001, fuel: 'Diésel', engine: '1.9 dCi', body: 'hatch', paint: '#2c4a7a', status: 'venta', initKm: null })
   ];

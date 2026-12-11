@@ -4,7 +4,7 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '4.1';
+const APP_VERSION = '4.2';
 const NOVEDADES = 'Se actualiza sola cada vez que la abres con internet.';
 
 function render(keepScroll) {
