@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '4.2';
-const NOVEDADES = 'Se actualiza sola cada vez que la abres con internet.';
+const APP_VERSION = '4.3';
+const NOVEDADES = 'La app empieza vacía: añade tus coches desde el garaje.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();
@@ -107,13 +107,6 @@ const ACT = {
   doc: b => openDoc(b.dataset.id),
   delDoc: async b => { if (!await ask('¿Borrar este documento?', 'Borrar', true)) return; const c = car(), d = c.docs.find(x => x.id === b.dataset.id); Store.del('photos', d.photo); c.docs = c.docs.filter(x => x !== d); commit(); },
   addXRow: () => $('#xrows').insertAdjacentHTML('beforeend', extraRow()),
-  importKnown: async () => {
-    const have = new Set(S.cars.map(c => norm(c.brand + c.model))), list = knownCars().filter(c => !have.has(norm(c.brand + c.model)));
-    if (!list.length) return toast('Ya tienes esos coches');
-    if (S.demo) { S = { ...blank(), sync: S.sync }; snapInit(); }
-    S.cars.push(...list); save(); go('garaje');
-    toast(`${plural(list.length, 'coche importado', 'coches importados')}. Completa sus fichas y pon los km`);
-  },
   sync: () => syncNow(true), unsync,
   setCid: () => { const v = $('#sy-cid').value.trim(); if (!/\.apps\.googleusercontent\.com$/.test(v)) return toast('Ese ID no parece correcto'); S.sync.clientId = v; save(); render(true); },
   clearCid: () => { S.sync = {}; save(); render(true); },

@@ -46,7 +46,7 @@ function openCar(id) {
   const p = safePaint(v.paint);
   sheet(`<form data-form="car" data-id="${c ? c.id : ''}">${shHead(c ? 'Editar ficha' : 'Nuevo coche')}
   <fieldset class="fset"><legend>Lo básico</legend>
-  <div class="g2">${fld('ca-brand', 'Marca', inp('ca-brand', v.brand, 'text', 'required placeholder="Audi"'))}${fld('ca-model', 'Modelo', inp('ca-model', v.model, 'text', 'required placeholder="A3 Sedan"'))}</div>
+  <div class="g2">${fld('ca-brand', 'Marca', inp('ca-brand', v.brand, 'text', 'required placeholder="Seat"'))}${fld('ca-model', 'Modelo', inp('ca-model', v.model, 'text', 'required placeholder="León"'))}</div>
   <div class="g2">${fld('ca-version', 'Versión', inp('ca-version', v.version, 'text', 'placeholder="1.6 TDI"'))}${fld('ca-nick', 'Apodo (opcional)', inp('ca-nick', v.nick))}</div>
   <div class="g2">${fld('ca-year', 'Año', numI('ca-year', v.year, 'step="1" placeholder="2016"'))}${fld('ca-reg', 'Primera matriculación', inp('ca-reg', v.regDate, 'date'), 'Para calcular la ITV')}</div>
   <div class="g2">${fld('ca-plate', 'Matrícula', inp('ca-plate', v.plate, 'text', 'autocapitalize="characters" placeholder="1234 ABC"'))}${fld('ca-status', 'Estado', sel('ca-status', v.status, Object.entries(STATUS)))}</div>

@@ -97,7 +97,7 @@ V.informes = () => {
    <div class="f"><span>Qué</span><div class="chips">${RP_TYPES.map(([k, l]) => `<button class="chip ${cfg.type === k ? 'on' : ''}" data-act="rpSet" data-k="type" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="g2">${fld('rp-per', 'Periodo', sel('rp-per', cfg.period, RP_PERIODS, 'data-rp="period"'))}${fld('rp-car', 'Coche', sel('rp-car', cfg.car, [['active', 'El coche activo'], ['all', 'Todos'], ...S.cars.map(c => [c.id, carName(c)])], 'data-rp="car"'))}</div>
    ${cfg.period === 'custom' ? `<div class="g2">${fld('rp-from', 'Desde', inp('rp-from', cfg.from || addDays(today(), -29), 'date', 'data-rp="from"'))}${fld('rp-to', 'Hasta', inp('rp-to', cfg.to || today(), 'date', 'data-rp="to"'))}</div>` : ''}
-   ${fld('rp-q', 'Que contenga (gasolinera, taller, lugar, nota…)', inp('rp-q', cfg.q, 'search', 'data-rp="q" placeholder="Ej.: Huerta de Valdecarábanos"'))}
+   ${fld('rp-q', 'Que contenga (gasolinera, taller, lugar, nota…)', inp('rp-q', cfg.q, 'search', 'data-rp="q" placeholder="Ej.: nombre de la gasolinera de Valdecarábanos"'))}
    ${cfg.type === 'maint' || cfg.type === 'all' ? fld('rp-task', 'Tipo de trabajo', sel('rp-task', cfg.task, [['', 'Todos'], ...taskNames.map(t => [t.id, t.name])], 'data-rp="task"')) : ''}
    ${cfg.type === 'maint' || cfg.type === 'all' ? tog('rp-ph', cfg.photos, 'Incluir fotos de facturas en el informe descargado') : ''}
   </div>

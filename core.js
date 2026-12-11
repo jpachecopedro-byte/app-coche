@@ -462,13 +462,13 @@ async function hydratePhotos(root = document) {
 function demoState() {
   const T = today(); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   const s = blank(); s.demo = true;
-  const a3 = newCar({ brand: 'Audi', model: 'A3 Sedan', version: '1.6 TDI', year: 2016, regDate: '2016-03-15', engine: '1.6 TDI, 4 cilindros', cc: 1598, cv: 110, gearbox: 'Manual', color: 'Gris', paint: '#4a5058', tank: 50, tires: '205/55 R16', oil: '5W-30 (VW 507.00)', notes: 'Faros de xenón.', initKm: 161850, initDate: addDays(T, -170) });
-  const tol = newCar({ brand: 'Seat', model: 'Toledo', version: '1.9 TDI', year: 2001, engine: '1.9 TDI, 4 cilindros', cc: 1896, cv: 120, gearbox: 'Manual', color: 'Rojo', paint: '#9b1c1f', tank: 55, initKm: 284900, initDate: addDays(T, -120) });
-  const lag = newCar({ brand: 'Renault', model: 'Laguna II', version: '1.9 dCi', year: 2001, engine: '1.9 dCi', cc: 1870, body: 'hatch', color: 'Azul', paint: '#2c4a7a', status: 'venta', initKm: 311400, initDate: addDays(T, -60), notes: 'En venta.' });
+  const a3 = newCar({ brand: 'Seat', model: 'León', version: '1.6 TDI', year: 2016, regDate: '2016-03-15', engine: '1.6 TDI, 4 cilindros', cc: 1598, cv: 115, gearbox: 'Manual', color: 'Gris', paint: '#4a5058', tank: 50, tires: '205/55 R16', oil: '5W-30 (VW 507.00)', initKm: 161850, initDate: addDays(T, -170) });
+  const tol = newCar({ brand: 'Volkswagen', model: 'Golf', version: '1.9 TDI', year: 2003, engine: '1.9 TDI, 4 cilindros', cc: 1896, cv: 100, gearbox: 'Manual', color: 'Rojo', paint: '#9b1c1f', tank: 55, initKm: 284900, initDate: addDays(T, -120) });
+  const lag = newCar({ brand: 'Peugeot', model: '307', version: '1.6 HDi', year: 2005, engine: '1.6 HDi', cc: 1560, body: 'hatch', color: 'Azul', paint: '#2c4a7a', status: 'venta', initKm: 311400, initDate: addDays(T, -60), notes: 'En venta.' });
   s.cars = [a3, tol, lag]; s.activeCar = a3.id; s.cars.forEach(c => CARCTX[c.id] = c);
   s.cars.forEach(c => s.tasks.push(...defaultTasks(c)));
   const tk = (c, k) => s.tasks.find(t => t.carId === c.id && t.key === k);
-  const ST = ['Repsol Av. de Madrid', 'Cepsa Ctra. Nacional', 'BP Polígono Sur', 'Ballenoil Centro', 'Plenoil Rotonda', 'Repsol Huerta de Valdecarábanos'];
+  const ST = ['Repsol Av. de Madrid', 'Cepsa Ctra. Nacional', 'BP Polígono Sur', 'Ballenoil Centro', 'Plenoil Rotonda', 'Galp Avenida'];
   const sim = (c, days, rate, every, consB, consV, odoEvery) => {
     let km = c.initKm, need = 0; const dk = [km];
     for (let i = 1; i <= days; i++) {
@@ -498,25 +498,16 @@ function demoState() {
   const trip = (c, o) => s.trips.push({ id: uid(), carId: c.id, name: '', from: 'Mi casa', to: '', km: 0, round: true, freq: 'weekdays', days: [], times: 1, start: c.initDate, end: null, active: true, ...o });
   trip(a3, { name: 'Casa → Trabajo', to: 'Trabajo', km: 16, freq: 'days', days: [0, 1, 3, 4, 5] });
   trip(a3, { name: 'Compra y recados', to: 'Centro comercial', km: 6, freq: 'weekly', times: 2 });
-  trip(a3, { name: 'Visita a la familia', to: 'Toledo', km: 85, freq: 'monthly', times: 1 });
+  trip(a3, { name: 'Visita a la familia', to: 'Pueblo', km: 85, freq: 'monthly', times: 1 });
   trip(tol, { name: 'Ruta de fin de semana', to: 'Sierra', km: 40, freq: 'weekly', times: 1 });
   const lg = (c, dAgo, o) => s.log.push({ id: uid(), carId: c.id, date: addDays(T, -dAgo), from: 'Mi casa', to: '', km: 0, round: true, tplId: null, endKm: null, purpose: '', notes: '', ...o });
   const tpl = s.trips[0];
   [1, 2, 4, 5, 6, 8].forEach(d => lg(a3, d, { to: 'Trabajo', km: 16, tplId: tpl.id, purpose: 'Trabajo' }));
-  lg(a3, 12, { to: 'Huerta de Valdecarábanos', km: 58, purpose: 'Familia', notes: 'Comida del domingo.' });
+  lg(a3, 12, { to: 'Casa de los abuelos', km: 58, purpose: 'Familia', notes: 'Comida del domingo.' });
   lg(a3, 26, { to: 'Aranjuez', km: 34, purpose: 'Ocio' });
   lg(a3, 40, { to: 'Madrid', km: 72, purpose: 'Gestiones', notes: 'Cita en tráfico.' });
-  s.reports = [{ id: uid(), name: 'Repostajes del último mes', type: 'fuel', period: '1m', car: 'active', q: '' }, { id: uid(), name: 'Gasolinera de Huerta', type: 'fuel', period: 'all', car: 'all', q: 'Huerta' }, { id: uid(), name: 'Taller este año', type: 'maint', period: 'year', car: 'active', q: '' }];
+  s.reports = [{ id: uid(), name: 'Repostajes del último mes', type: 'fuel', period: '1m', car: 'active', q: '' }, { id: uid(), name: 'Repostajes en Galp', type: 'fuel', period: 'all', car: 'all', q: 'Galp' }, { id: uid(), name: 'Taller este año', type: 'maint', period: 'year', car: 'active', q: '' }];
   return s;
-}
-
-/* ===================== Mis coches (lo que el usuario le contó a Claude) ===================== */
-function knownCars() {
-  return [
-    newCar({ brand: 'Audi', model: 'A3 Sedan', version: '1.6 TDI', year: 2016, fuel: 'Diésel', engine: '1.6 TDI', cv: 110, paint: '#aab3ba', initKm: null, notes: 'Versión base, sin extras. Faros de xenón.' }),
-    newCar({ brand: 'Seat', model: 'Toledo', version: '1.9 TDI', year: 2001, fuel: 'Diésel', engine: '1.9 TDI', cv: 120, paint: '#4a5058', initKm: null, notes: 'Segunda generación (Mk2).' }),
-    newCar({ brand: 'Renault', model: 'Laguna II', version: '1.9 dCi', year: 2001, fuel: 'Diésel', engine: '1.9 dCi', body: 'hatch', paint: '#2c4a7a', status: 'venta', initKm: null })
-  ];
 }
 
 /* ===================== Alertas para notificaciones y calendario ===================== */

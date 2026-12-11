@@ -20,7 +20,7 @@ const mapsLink = (from, to) => { const p = new URLSearchParams({ api: '1', trave
 const noCar = () => `<section class="hero welcome"><div class="sec"><h1>Mi garaje</h1><p class="spec">Repostajes, taller, avisos, ITV, viajes e informes de tus coches. Todo se guarda en tu móvil.</p><div class="hero-pic">${carSVG({ paint: '#e8590c', brand: 'Mi', model: 'coche' })}</div></div></section>
   <div class="sec"><div class="welcome-opts">
    <button class="wopt main" data-act="newCar"><span class="icobox">${I('plus')}</span><span><b>Empezar de cero</b><small>Añade tu primer coche y ve metiendo tus datos</small></span></button>
-   <button class="wopt" data-act="importKnown"><span class="icobox b">${I('garage')}</span><span><b>Importar mis coches</b><small>Audi A3 Sedan, Seat Toledo y Renault Laguna II, con los datos que ya me has contado</small></span></button>
+
    <button class="wopt" data-act="loadDemo"><span class="icobox n">${I('star')}</span><span><b>Probar con datos de ejemplo</b><small>Para ver cómo funciona todo; luego los quitas</small></span></button>
    <label class="wopt"><span class="icobox n">${I('copy')}</span><span><b>Restaurar una copia</b><small>Desde un archivo de copia de seguridad</small></span><input type="file" accept=".json,application/json" data-act-file="restore" hidden></label>
    ${typeof Drive !== 'undefined' && Drive.usable() ? `<button class="wopt" data-go="ajustes"><span class="icobox b">${I('cloud')}</span><span><b>Traer mis datos de Google Drive</b><small>Si ya la usas en otro dispositivo</small></span></button>` : ''}
@@ -400,7 +400,6 @@ V.ajustes = () => {
   ${secH(`Tipos de mantenimiento ${qi('tipos')}`, `<button class="lnk" data-act="newType">${I('plus')} Nuevo</button>`)}<div class="panel"><div class="picks">${types.map(t => `<button class="pick" data-act="editType" data-id="${t.id}"><span>${I(t.ic)}${esc(t.name)}</span></button>`).join('')}</div><p class="hint">Toca uno para cambiarle el nombre o el icono, o borrarlo.</p></div>
   ${secH('Importar y copias')}<div class="panel"><p>${Store.db ? 'Todo se guarda en este dispositivo y funciona sin conexión.' : '<b>Este navegador no deja guardar datos.</b> Lo que apuntes se perderá al cerrar.'}</p>
   <div class="stack" style="margin-top:12px"><button class="btn block" data-act="backup">${I('download')}Descargar copia de seguridad</button><label class="btn ghost block">${I('copy')}Restaurar una copia<input type="file" accept=".json,application/json" data-act-file="restore" hidden></label>
-  <button class="btn ghost block" data-act="importKnown">${I('garage')}Importar mis coches (A3, Toledo, Laguna)</button>
   ${S.demo ? `<button class="btn ghost block" data-act="clearDemo">Quitar los datos de ejemplo</button>` : `<button class="btn ghost block" data-act="loadDemo">Ver con datos de ejemplo</button>`}
   <button class="btn ghost danger block" data-act="wipe">${I('trash')}Borrar todo de este dispositivo</button></div></div>
   ${secH('Versión')}<div class="panel"><p>Mi garaje <b>${APP_VERSION}</b>. Se actualiza sola cada vez que la abres con internet; tus datos no se tocan.</p>${IN_CLAUDE ? '' : `<button class="btn ghost block" style="margin-top:10px" data-act="checkUpdate">Buscar actualización ahora</button>`}</div>
