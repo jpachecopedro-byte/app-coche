@@ -120,11 +120,11 @@ const newCar = o => ({ id: uid(), engineCode: '', torque: null, drive: '', euro:
 /* ===================== Kilómetros: exactos y estimados ===================== */
 function readings(c) {
   const r = [];
-  if (c.initKm != null && c.initDate) r.push({ date: c.initDate, km: c.initKm, src: 'init', id: 'init' });
-  byCar(S.odo, c.id).forEach(o => r.push({ date: o.date, km: o.km, src: 'odo', id: o.id, note: o.note }));
-  byCar(S.fuel, c.id).forEach(f => f.km != null && r.push({ date: f.date, km: f.km, src: 'fuel', id: f.id }));
-  byCar(S.maint, c.id).forEach(m => m.km != null && r.push({ date: m.date, km: m.km, src: 'maint', id: m.id }));
-  byCar(S.log, c.id).forEach(l => l.endKm != null && r.push({ date: l.date, km: l.endKm, src: 'log', id: l.id }));
+  if (c.initKm != null && c.initDate) r.push({ date: c.initDate, km: c.initKm, src: 'init', id: 'init', at: c.initAt || 0 });
+  byCar(S.odo, c.id).forEach(o => r.push({ date: o.date, km: o.km, src: 'odo', id: o.id, at: o.at, note: o.note }));
+  byCar(S.fuel, c.id).forEach(f => f.km != null && r.push({ date: f.date, km: f.km, src: 'fuel', id: f.id, at: f.at }));
+  byCar(S.maint, c.id).forEach(m => m.km != null && r.push({ date: m.date, km: m.km, src: 'maint', id: m.id, at: m.at }));
+  byCar(S.log, c.id).forEach(l => l.endKm != null && r.push({ date: l.date, km: l.endKm, src: 'log', id: l.id, at: l.at }));
   return r.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.km - b.km);
 }
 const lastExact = c => { const r = readings(c).filter(x => x.date <= today()); return r.length ? r[r.length - 1] : null; };
@@ -144,12 +144,18 @@ function tripOnDay(t, ds) {
   return 0;
 }
 // km de viajes habituales en los días (from, to] + viajes sueltos del diario que no salen de un habitual
-function tripKm(c, from, to) {
-  if (!from || to <= from) return 0;
+// fromAt: momento en que se apuntó el dato real del día «from» (los viajes apuntados ese día después también cuentan)
+function tripKm(c, from, to, fromAt) {
+  if (!from || to < from) return 0;
   let sum = 0;
   const ts = byCar(S.trips, c.id).filter(t => t.active !== false);
   if (ts.length) { const d = parseD(from), n = Math.min(diffDays(from, to), 3650); for (let i = 0; i < n; i++) { d.setDate(d.getDate() + 1); const s = dStr(d); for (const t of ts) sum += tripOnDay(t, s); } }
-  byCar(S.log, c.id).forEach(l => { if (!l.tplId && l.endKm == null && l.date > from && l.date <= to) sum += logKm(l); });
+  byCar(S.log, c.id).forEach(l => {
+    if (l.endKm != null) return;
+    const tpl = l.tplId && S.trips.find(x => x.id === l.tplId), sched = tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0;
+    if (l.date > from && l.date <= to && !sched) sum += logKm(l);
+    else if (fromAt != null && l.date === from && (l.at || 1) > fromAt) sum += logKm(l);
+  });
   return sum;
 }
 const logKm = l => (l.km || 0) * (l.round ? 2 : 1);
@@ -165,8 +171,8 @@ function kmInfo(c) {
   const last = lastExact(c), t = today(), tr = tripRate(c), rr = realRate(c);
   const o = { last, tripRate: tr, realRate: rr, rate: tr ?? rr ?? null, add: 0, est: null, src: 'exacto', days: last ? diffDays(last.date, t) : null };
   if (!last) return o;
-  const hasTrips = byCar(S.trips, c.id).some(x => x.active !== false) || byCar(S.log, c.id).some(l => !l.tplId && l.endKm == null && l.date > last.date);
-  if (hasTrips) { o.add = tripKm(c, last.date, t); o.src = 'viajes'; }
+  const hasTrips = byCar(S.trips, c.id).some(x => x.active !== false) || byCar(S.log, c.id).some(l => l.endKm == null && l.date >= last.date);
+  if (hasTrips) { o.add = tripKm(c, last.date, t, last.at || 0); o.src = 'viajes'; }
   else if (rr) { o.add = rr * o.days; o.src = 'ritmo'; }
   o.est = last.km + o.add;
   return o;

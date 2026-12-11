@@ -14,13 +14,14 @@ const inPer = (x, from, to) => x.date >= from && x.date <= to;
 function kmAt(c, date) {
   const r = readings(c).filter(x => x.date <= date); if (!r.length) return null;
   const l = r[r.length - 1];
-  const hasTrips = byCar(S.trips, c.id).some(x => x.active !== false) || byCar(S.log, c.id).some(x => !x.tplId);
-  if (hasTrips) return l.km + tripKm(c, l.date, date);
+  const hasTrips = byCar(S.trips, c.id).some(x => x.active !== false) || S.log.some(x => x.carId === c.id);
+  if (hasTrips) return l.km + tripKm(c, l.date, date, l.at || 0);
   const rr = realRate(c); return l.km + (rr ? rr * diffDays(l.date, date) : 0);
 }
 function periodKm(c, from, to) {
   const a = kmAt(c, addDays(from, -1)) ?? readings(c).find(x => x.date >= from)?.km, b = kmAt(c, to);
   const r = readings(c), ra = [...r].reverse().find(x => x.date < from) || r.find(x => x.date >= from), rb = [...r].reverse().find(x => x.date <= to);
+  if (!r.length) { const k = tripKm(c, addDays(from, -1), to); return { aprox: k, real: 0, trips: k }; }
   return { aprox: a != null && b != null ? Math.max(0, b - a) : 0, real: ra && rb && rb.km >= ra.km ? rb.km - ra.km : 0, trips: tripKm(c, addDays(from, -1), to) };
 }
 

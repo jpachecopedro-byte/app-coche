@@ -80,7 +80,9 @@ function saveCar(f) {
   const paintC = f.elements['ca-paintc'].value, paintR = (f.querySelector('input[name="ca-paint"]:checked') || {}).value;
   const oldYear = c.year, oldReg = c.regDate;
   const xk = $$('input[name="ca-xk"]', f).map(x => x.value.trim()), xv = $$('input[name="ca-xv"]', f).map(x => x.value.trim());
+  const oldKm = c.initKm, oldD = c.initDate;
   Object.assign(c, { brand: val(f, 'ca-brand'), model: val(f, 'ca-model'), version: val(f, 'ca-version'), nick: val(f, 'ca-nick'), year: n('ca-year'), regDate: val(f, 'ca-reg'), plate: val(f, 'ca-plate').toUpperCase(), status: val(f, 'ca-status'), vin: val(f, 'ca-vin').toUpperCase(), initKm: n('ca-ikm'), initDate: val(f, 'ca-idate') || today(), buyDate: val(f, 'ca-bdate'), buyKm: n('ca-bkm'), buyPrice: n('ca-bprice'), insurer: val(f, 'ca-ins'), fuel: val(f, 'ca-fuel'), engine: val(f, 'ca-engine'), cc: n('ca-cc'), cv: n('ca-cv'), torque: n('ca-tq'), engineCode: val(f, 'ca-ecode').toUpperCase(), tank: n('ca-tank'), drive: val(f, 'ca-drive'), gearbox: val(f, 'ca-gear'), euro: val(f, 'ca-euro'), dgt: val(f, 'ca-dgt'), color: val(f, 'ca-color'), body: val(f, 'ca-body'), paint: safePaint(f._paintPicked ? paintC : (paintR || paintC)), doors: n('ca-doors'), seats: n('ca-seats'), weight: n('ca-weight'), tires: val(f, 'ca-tires'), pressure: val(f, 'ca-press'), oil: val(f, 'ca-oil'), extra: xk.map((k, i) => ({ k, v: xv[i] })).filter(x => x.k || x.v), notes: val(f, 'ca-notes') });
+  if (c.initKm !== oldKm || c.initDate !== oldD) c.initAt = Date.now();
   if (!id) { S.cars.push(c); S.activeCar = c.id; S.demo = S.demo && true; toast('Coche añadido'); }
   else { if (oldYear !== c.year || oldReg !== c.regDate) { const t = byCar(S.tasks, c.id).find(x => x.key === 'itv'); if (t && t.auto !== false) { t.everyMonths = itvMonths(c); t.fixedDate = t.lastDate ? itvNext(c, t.lastDate) : null; } } toast('Ficha guardada'); }
   return true;
@@ -127,7 +129,7 @@ function saveFuel(f) {
   if (l == null && t != null && p) l = round(t / p, 2); if (t == null && l != null && p != null) t = round(l * p, 2); if (p == null && t != null && l) p = round(t / l, 3);
   if (km == null || !l) { toast('Faltan los km o los litros'); return false; }
   const o = { date: val(f, 'fu-date'), km, liters: l, price: p, total: t, station: val(f, 'fu-st'), full: val(f, 'fu-full'), range: num(val(f, 'fu-r')), notes: val(f, 'fu-n') };
-  if (id) Object.assign(S.fuel.find(x => x.id === id), o); else S.fuel.push({ id: uid(), carId: car().id, ...o });
+  if (id) Object.assign(S.fuel.find(x => x.id === id), o); else S.fuel.push({ id: uid(), carId: car().id, ...o, at: Date.now() });
   toast('Repostaje guardado'); return true;
 }
 function openFuelDetail(id) {
@@ -168,7 +170,7 @@ function saveMaint(f) {
   const o = { date, km, types: tk, title, shop: val(f, 'mt-shop'), cost: num(val(f, 'mt-cost')), notes: val(f, 'mt-notes'), photos: [...FM.photos] };
   let carId = car().id;
   if (id) { const m = S.maint.find(x => x.id === id); carId = m.carId; (m.photos || []).filter(p => !o.photos.includes(p)).forEach(p => Store.del('photos', p)); Object.assign(m, o); }
-  else S.maint.push({ id: uid(), carId, ...o });
+  else S.maint.push({ id: uid(), carId, ...o, at: Date.now() });
   const hit = S.tasks.filter(t => t.carId === carId && t.typeId && tk.includes(t.typeId));
   hit.forEach(t => markDone(t, date, km));
   toast(hit.length ? `Guardado · ${plural(hit.length, 'aviso puesto', 'avisos puestos')} a cero` : 'Mantenimiento guardado'); return true;
@@ -208,7 +210,7 @@ function openOdo(id) {
 function saveOdo(f) {
   const id = f.dataset.id, km = num(val(f, 'od-km')); if (km == null) { toast('Pon los km'); return false; }
   const o = { km, date: val(f, 'od-date'), note: val(f, 'od-note') };
-  if (id) Object.assign(S.odo.find(x => x.id === id), o); else S.odo.push({ id: uid(), carId: car().id, ...o });
+  if (id) Object.assign(S.odo.find(x => x.id === id), o); else S.odo.push({ id: uid(), carId: car().id, ...o, at: Date.now() });
   toast('Km actualizados'); return true;
 }
 
@@ -259,7 +261,7 @@ function openLog(id, tpl) {
 function saveLog(f) {
   const id = f.dataset.id, km = num(val(f, 'lg-km')); if (!km) { toast('Pon los km'); return false; }
   const o = { from: val(f, 'lg-from'), to: val(f, 'lg-to'), km, round: val(f, 'lg-round'), date: val(f, 'lg-date'), purpose: val(f, 'lg-pur'), endKm: num(val(f, 'lg-end')), notes: val(f, 'lg-notes') };
-  if (id) Object.assign(S.log.find(x => x.id === id), o); else S.log.push({ id: uid(), carId: car().id, tplId: f.dataset.tpl || null, ...o });
+  if (id) Object.assign(S.log.find(x => x.id === id), o); else S.log.push({ id: uid(), carId: car().id, tplId: f.dataset.tpl || null, ...o, at: Date.now() });
   toast('Viaje apuntado'); return true;
 }
 
