@@ -3,7 +3,7 @@
    Los datos viven en el móvil (IndexedDB). Al sincronizar se fusionan con el archivo
    «Mi garaje/mi-garaje-datos.json» de tu Drive registro a registro (gana el cambio más
    reciente) y las fotos van a «Mi garaje/Fotos». Así el ordenador y el móvil quedan iguales. */
-const GCFG = { clientId: '' }; // Puedes dejar aquí tu ID de cliente para no tener que escribirlo en cada dispositivo
+const GCFG = { clientId: '70567670486-otcp0bf5isk84emgg1hp2ri81e0dicdo.apps.googleusercontent.com' }; // Puedes dejar aquí tu ID de cliente para no tener que escribirlo en cada dispositivo
 const IN_CLAUDE = (() => { try { return !!(window.claude && window.claude.use) || /claude\.ai|claudeusercontent|anthropic/.test(location.hostname); } catch (e) { return true; } })();
 const DATA_NAME = 'mi-garaje-datos.json';
 const API = 'https://www.googleapis.com';
