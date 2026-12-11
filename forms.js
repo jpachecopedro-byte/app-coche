@@ -247,8 +247,8 @@ function saveTrip(f) {
 }
 
 /* ---------- Diario de viajes ---------- */
-function openLog(id, tpl) {
-  const l = id ? S.log.find(x => x.id === id) : { date: today(), from: tpl ? tpl.from : 'Mi casa', to: tpl ? tpl.to : '', km: tpl ? tpl.km : '', round: tpl ? tpl.round : true, tplId: tpl ? tpl.id : null, purpose: '' };
+function openLog(id, tpl, date) {
+  const l = id ? S.log.find(x => x.id === id) : { date: date || today(), from: tpl ? tpl.from : 'Mi casa', to: tpl ? tpl.to : '', km: tpl ? tpl.km : '', round: tpl ? tpl.round : true, tplId: tpl ? tpl.id : null, purpose: '' };
   sheet(`<form data-form="log" data-id="${id || ''}" data-tpl="${l.tplId || ''}">${shHead(id ? 'Editar viaje' : 'Apuntar viaje')}
   <div class="g2">${fld('lg-from', 'Desde', inp('lg-from', l.from))}${fld('lg-to', 'Hasta', inp('lg-to', l.to, 'text', 'required'))}</div>
   <div class="g2" style="align-items:end">${fld('lg-km', 'Km (solo ida)', numI('lg-km', l.km, 'required'))}<a id="lg-maps" class="btn ghost" style="margin-top:12px" href="${esc(mapsLink(l.from, l.to))}" target="_blank" rel="noopener">${I('map')}Mirar en Maps</a></div>

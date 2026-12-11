@@ -137,6 +137,7 @@ function tripOnDay(t, ds) {
   if (t.active === false) return 0;
   if (t.start && ds < t.start) return 0;
   if (t.end && ds > t.end) return 0;
+  if ((t.skip || []).includes(ds)) return 0; // ese día no se hizo
   const k = (t.km || 0) * (t.round ? 2 : 1), wd = (parseD(ds).getDay() + 6) % 7;
   switch (t.freq) {
     case 'daily': return k;

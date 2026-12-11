@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '4.8';
-const NOVEDADES = 'Los viajes de hoy solo cuentan cuando pulsas «Hecho hoy».';
+const APP_VERSION = '4.9';
+const NOVEDADES = 'Nuevo: historial de viajes en calendario (Km › Historial).';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();
@@ -63,7 +63,7 @@ async function setupPeriodic() { try { const r = await navigator.serviceWorker.r
 
 const ACT = {
   close: closeSheet, closeLb: () => $('#lb').classList.remove('open'), menu: openMenu, quick: openQuick,
-  openCar: b => { S.activeCar = b.dataset.id; save(); R.sub = { ...R.sub, km: 'habituales', avisos: 'proximos', repostajes: 'lista', taller: 'lista', ficha: 'datos' }; R.q = ''; go('inicio'); },
+  openCar: b => { S.activeCar = b.dataset.id; save(); R.sub = { ...R.sub, km: 'historial', avisos: 'proximos', repostajes: 'lista', taller: 'lista', ficha: 'datos' }; R.q = ''; go('inicio'); },
   tplPickNew: b => openTask(null, b.dataset.k),
   per: b => { R.per = b.dataset.p; S.settings.per = R.per; save(); const y = window.scrollY; render(true); window.scrollTo(0, y); },
   help: b => openHelp(b.dataset.k),
@@ -86,6 +86,11 @@ const ACT = {
   delTrip: async b => { if (!await ask('¿Borrar este viaje habitual?', 'Borrar', true)) return; S.trips = S.trips.filter(x => x.id !== b.dataset.id); commit(); },
   newLog: () => openLog(), log: b => openLog(b.dataset.id),
   logFromTrip: b => openLog(null, S.trips.find(x => x.id === b.dataset.id)),
+  kcalMove: b => { const base = R.kcal || today().slice(0, 7); R.kcal = addMonths(base + '-01', +b.dataset.n).slice(0, 7); R.kday = null; render(true); },
+  kcalDay: b => { R.kday = b.dataset.d; render(true); },
+  skipTrip: b => { const t = S.trips.find(x => x.id === b.dataset.id); t.skip = [...new Set([...(t.skip || []), b.dataset.d])]; save(); render(true); toast('Marcado como no hecho'); },
+  unskipTrip: b => { const t = S.trips.find(x => x.id === b.dataset.id); t.skip = (t.skip || []).filter(x => x !== b.dataset.d); save(); render(true); },
+  logOnDay: b => openLog(null, null, b.dataset.d),
   undoTripToday: async b => { const l = S.log.find(x => x.tplId === b.dataset.id && x.date === today()); if (!l || !await ask('¿Quitar el viaje de hoy del diario? Luego puedes volver a marcarlo.', 'Quitar')) return; S.log = S.log.filter(x => x !== l); save(); render(true); toast('Quitado. Si ya pusiste los km de antes de salir, vuelve a pulsar «Hecho hoy»'); },
   delLog: async b => { if (!await ask('¿Borrar este viaje del diario?', 'Borrar', true)) return; S.log = S.log.filter(x => x.id !== b.dataset.id); commit(); },
   newTask: () => openTask(), editTask: b => openTask(b.dataset.id),

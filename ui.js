@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== Vistas ===================== */
-let R = { tab: 'inicio', sub: { km: 'habituales', avisos: 'proximos' }, cal: null, calSel: null, range: 'year', q: '' };
+let R = { tab: 'inicio', sub: { km: 'historial', avisos: 'proximos' }, cal: null, calSel: null, range: 'year', q: '' };
 const V = {};
 let CH = {}, chN = 0; const ROS = [];
 
@@ -214,9 +214,10 @@ V.taller = () => {
 V.km = () => {
   const c = car(); if (!c) return noCar();
   const ki = kmInfo(c), sub = R.sub.km, last = ki.last;
-  const seg = segBar('km', [['habituales', 'Habituales'], ['diario', 'Diario'], ['lecturas', 'Lecturas'], ['calc', 'Calcular']]);
+  const seg = segBar('km', [['historial', 'Historial'], ['habituales', 'Habituales'], ['diario', 'Diario'], ['lecturas', 'Lecturas'], ['calc', 'Calcular']]);
   let body = '';
   if (sub === 'calc') body = calcView(c);
+  else if (sub === 'historial') body = tripHistory(c);
   else if (sub === 'habituales') {
     const ts = byCar(S.trips, c.id), fs = fuelStats(c), cons = fs.avg, price = fs.lastPrice;
     const per = ki.tripRate ? ki.tripRate * 30.44 : 0;
@@ -405,3 +406,45 @@ V.ajustes = () => {
   ${secH('Versión')}<div class="panel"><p>Mi garaje <b>${APP_VERSION}</b>. Se actualiza sola cada vez que la abres con internet; tus datos no se tocan.</p>${IN_CLAUDE ? '' : `<button class="btn ghost block" style="margin-top:10px" data-act="checkUpdate">Buscar actualización ahora</button>`}</div>
   <div style="height:18px"></div></div>`;
 };
+
+/* ---------- Historial de viajes tipo calendario ---------- */
+// Qué viajes hubo un día: habituales (solos los días pasados), los de hoy marcados y los del diario
+function dayTrips(c, d) {
+  const T = today(), out = [], logs = byCar(S.log, c.id).filter(l => l.date === d);
+  byCar(S.trips, c.id).filter(t => t.active !== false && (!t.start || d >= t.start) && (!t.end || d <= t.end)).forEach(t => {
+    const sched = tripOnDay({ ...t, skip: [] }, d) > 0; if (!sched) return;
+    if (logs.some(l => l.tplId === t.id)) return; // ya está en el diario
+    const km = (t.km || 0) * (t.round ? 2 : 1);
+    if ((t.skip || []).includes(d)) out.push({ k: 'skip', t, km: 0, plan: km });
+    else if (d < T) out.push({ k: 'auto', t, km });
+    else out.push({ k: d === T ? 'pending' : 'future', t, km: 0, plan: km });
+  });
+  logs.forEach(l => out.push({ k: 'log', l, km: logKm(l) }));
+  return out;
+}
+function tripHistory(c) {
+  const T = today(), base = R.kcal || T.slice(0, 7), [y, m] = base.split('-').map(Number), first = new Date(y, m - 1, 1), sw = (first.getDay() + 6) % 7, nd = new Date(y, m, 0).getDate();
+  let tot = 0, n = 0, g = DIA.map(d => `<div class="wd">${d}</div>`).join('') + '<div class="day void"></div>'.repeat(sw);
+  const sel = R.kday && R.kday.startsWith(base) ? R.kday : (T.startsWith(base) ? T : `${base}-01`);
+  for (let i = 1; i <= nd; i++) {
+    const ds = `${base}-${pad(i)}`, it = dayTrips(c, ds), km = it.reduce((s, x) => s + x.km, 0), cnt = it.filter(x => x.km > 0).length, pend = it.some(x => x.k === 'pending');
+    tot += km; n += cnt;
+    g += `<button class="day kday${ds === T ? ' today' : ''}${ds === sel ? ' sel' : ''}${km ? ' has' : ''}" data-act="kcalDay" data-d="${ds}" aria-label="${i} de ${MESL[m - 1]}: ${fKm(km)}">${i}<span class="dk">${km ? fN(km) : pend ? '·' : ''}</span></button>`;
+  }
+  const it = dayTrips(c, sel), sd = parseD(sel), dayKm = it.reduce((s, x) => s + x.km, 0);
+  const row = x => {
+    if (x.k === 'log') return `<button class="row" data-act="log" data-id="${x.l.id}"><span class="icobox">${I('route')}</span><span class="row-mid"><b>${esc(x.l.to ? `${x.l.from || ''} → ${x.l.to}` : 'Viaje')}</b><small>${x.l.tplId ? 'Marcado como hecho' : 'Apuntado en el diario'}${x.l.purpose ? ' · ' + esc(x.l.purpose) : ''}</small></span><span class="row-end"><b>${fKm(x.km)}</b></span></button>`;
+    const nm = esc(x.t.name || `${x.t.from} → ${x.t.to}`);
+    if (x.k === 'auto') return `<div class="row"><span class="icobox b">${I('check')}</span><span class="row-mid"><b>${nm}</b><small>Habitual · contado solo</small></span><span class="row-end"><b>${fKm(x.km)}</b><button class="lnk" data-act="skipTrip" data-id="${x.t.id}" data-d="${sel}">No lo hice</button></span></div>`;
+    if (x.k === 'skip') return `<div class="row" style="opacity:.6"><span class="icobox n">${I('x')}</span><span class="row-mid"><b style="text-decoration:line-through">${nm}</b><small>Marcado como no hecho</small></span><span class="row-end"><b>0 km</b><button class="lnk" data-act="unskipTrip" data-id="${x.t.id}" data-d="${sel}">Deshacer</button></span></div>`;
+    if (x.k === 'pending') return `<div class="row"><span class="icobox n">${I('clock')}</span><span class="row-mid"><b>${nm}</b><small>Toca hoy · cuenta cuando lo marques</small></span><span class="row-end"><button class="btn sm" data-act="logFromTrip" data-id="${x.t.id}">${I('check')}Hecho</button></span></div>`;
+    return `<div class="row" style="opacity:.55"><span class="icobox n">${I('cal')}</span><span class="row-mid"><b>${nm}</b><small>Programado</small></span><span class="row-end"><b>${fKm(x.plan)}</b></span></div>`;
+  };
+  return `<div class="cal-h"><button class="iconbtn" data-act="kcalMove" data-n="-1" aria-label="Mes anterior">${I('left')}</button><b>${MESL[m - 1]} ${y}</b><button class="iconbtn" data-act="kcalMove" data-n="1" aria-label="Mes siguiente">${I('right')}</button></div>
+  ${figs([['Km del mes', fKm(tot), sel.slice(0, 7) === T.slice(0, 7) ? 'hasta hoy' : MESL[m - 1]], ['Viajes', fN(n), 'hechos']])}
+  <div class="cal" style="margin-top:12px">${g}</div>
+  <p class="legend">El número de cada día son los km que hiciste. Los habituales de días pasados cuentan solos; si un día no fuiste, márcalo como «No lo hice».</p>
+  ${secH(`${DIAL[(sd.getDay() + 6) % 7]} ${sd.getDate()} de ${MESL[sd.getMonth()]}`, `<b>${fKm(dayKm)}</b>`)}
+  <div class="list">${it.length ? it.map(row).join('') : emptyBox('Ningún viaje este día.')}</div>
+  <button class="btn ghost block" style="margin-top:10px" data-act="logOnDay" data-d="${sel}">${I('plus')}Añadir un viaje este día</button>`;
+}
