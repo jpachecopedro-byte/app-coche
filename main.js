@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '5.0';
-const NOVEDADES = 'Ya puedes conectar Google Drive en Ajustes › Nube.';
+const APP_VERSION = '5.1';
+const NOVEDADES = 'El día elegido en el calendario se ve mejor.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();

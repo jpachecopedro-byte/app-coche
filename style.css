@@ -459,3 +459,5 @@ details summary{cursor:pointer;font-weight:600;color:var(--or)}
 .kday.sel .dk{color:inherit}
 .kday.has{background:color-mix(in srgb,var(--or) 10%,var(--surf))}
 .row-end .lnk{display:block;font-size:13px;padding:2px 0}
+.kday.sel,.kday.has.sel{background:var(--or);color:var(--or-ink);border-color:var(--or)}
+.kday.sel .dk{color:var(--or-ink)}
