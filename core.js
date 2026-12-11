@@ -153,10 +153,11 @@ function tripKm(c, from, to, fromAt) {
   if (!from || to < from) return 0;
   let sum = 0;
   const ts = byCar(S.trips, c.id).filter(t => t.active !== false);
-  if (ts.length) { const d = parseD(from), n = Math.min(diffDays(from, to), 3650); for (let i = 0; i < n; i++) { d.setDate(d.getDate() + 1); const s = dStr(d); for (const t of ts) sum += tripOnDay(t, s); } }
+  const T = today(); // hoy: los habituales solo cuentan si los marcas como hechos
+  if (ts.length) { const d = parseD(from), n = Math.min(diffDays(from, to), 3650); for (let i = 0; i < n; i++) { d.setDate(d.getDate() + 1); const s = dStr(d); if (s === T) continue; for (const t of ts) sum += tripOnDay(t, s); } }
   byCar(S.log, c.id).forEach(l => {
     if (l.endKm != null) return;
-    const tpl = l.tplId && S.trips.find(x => x.id === l.tplId), sched = tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0;
+    const tpl = l.tplId && S.trips.find(x => x.id === l.tplId), sched = l.date !== T && tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0;
     if (l.date > from && l.date <= to && !sched) sum += logKm(l);
     else if (fromAt != null && l.date === from && (l.at || 1) > fromAt) sum += logKm(l);
   });

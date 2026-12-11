@@ -24,12 +24,12 @@ function kmAt(c, date) {
      (si corriges los km ese día no cuenta como recorrido).
    - aprox: lo mayor de los dos. Si tus km reales dicen que has hecho más que tus viajes, mandan ellos. */
 function tripsInRange(c, from, to) {
-  let k = 0; const ts = byCar(S.trips, c.id).filter(t => t.active !== false);
-  for (let d = from; d <= to; d = addDays(d, 1)) ts.forEach(t => k += tripOnDay(t, d));
+  let k = 0; const ts = byCar(S.trips, c.id).filter(t => t.active !== false), T = today();
+  for (let d = from; d <= to; d = addDays(d, 1)) if (d !== T) ts.forEach(t => k += tripOnDay(t, d)); // hoy solo cuenta lo marcado como hecho
   byCar(S.log, c.id).forEach(l => {
     if (l.date < from || l.date > to) return;
     const tpl = l.tplId && S.trips.find(x => x.id === l.tplId);
-    if (!(tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0)) k += logKm(l);
+    if (l.date === T || !(tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0)) k += logKm(l);
   });
   return k;
 }

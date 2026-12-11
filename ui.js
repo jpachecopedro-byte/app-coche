@@ -220,7 +220,7 @@ V.km = () => {
   else if (sub === 'habituales') {
     const ts = byCar(S.trips, c.id), fs = fuelStats(c), cons = fs.avg, price = fs.lastPrice;
     const per = ki.tripRate ? ki.tripRate * 30.44 : 0;
-    body = `<p class="hint">${qi('habituales')} Los viajes que repites. Con ellos calculo cuántos km lleva el coche cada día sin que tengas que apuntarlo.</p>
+    body = `<p class="hint">${qi('habituales')} Los viajes que repites. Los días que ya han pasado se suman solos; el de hoy, cuando pulses «Hecho hoy».</p>
     ${ts.length ? `<div class="banner" style="background:var(--surf);border-color:var(--line)"><span>Con tus viajes habituales haces unos <b>${fKm(per)} al mes</b>${cons && price ? `, unos <b>${fEur(per * cons / 100 * price, 0)}</b> de combustible` : ''}.</span></div>` : ''}
     <div class="stack" style="margin-top:12px">${ts.map(t => { const mk = tripMonthKm(t); return `<div class="panel"><div class="tk-top"><div><b style="font:700 22px/1.1 var(--fd)">${esc(t.name || `${t.from} → ${t.to}`)}</b><p class="mute">${esc(t.from)} → ${esc(t.to)}</p></div>${t.active === false ? '<span class="pill nodata">Pausado</span>' : ''}</div>
      <p style="margin-top:6px">${fKm(t.km)}${t.round ? ' × 2 (ida y vuelta)' : ' (solo ida)'} · ${esc(freqText(t))}</p>
