@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi garaje</title>
+<meta name="claude:search" content="App para llevar el mantenimiento de tus coches: repostajes con consumo, taller con fotos de facturas, plan de mantenimiento con avisos por km o fecha, ITV según la antigüedad, viajes habituales que estiman los kilómetros, calendario, estadísticas, logros, informes exportables y copia en Google Drive. Estilo de cuadro de mandos con librea azul claro y naranja. Parecida a Drivvo o Simply Auto; también libro de mantenimiento o diario del coche.">
+<meta name="theme-color" content="#a3d9ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#163f52" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"><div class="bar"><button id="backBtn" class="iconbtn" data-go="garaje" aria-label="Volver a mis coches" hidden><svg data-i="left"></svg></button><div id="topTitle" class="ttl"></div><button id="syncBtn" class="iconbtn sync" data-act="sync" aria-label="Sincronizar con Google Drive" hidden><svg data-i="cloud"></svg></button><button class="iconbtn" data-act="menu" aria-label="Menú"><svg data-i="menu"></svg></button></div></header>
+<main id="view"><p class="loading">Arrancando el motor…</p></main>
+<button id="fab" class="fab" data-act="quick" aria-label="Apuntar algo" hidden><svg data-i="plus"></svg></button>
+<nav id="tabs" aria-label="Secciones del coche" hidden><div class="in">
+  <button data-go="inicio"><svg data-i="home"></svg>Inicio</button>
+  <button data-go="repostajes"><svg data-i="fuel"></svg>Repostar</button>
+  <button data-go="taller"><svg data-i="wrench"></svg>Taller</button>
+  <button data-go="km"><svg data-i="road"></svg>Km</button>
+  <button data-go="avisos"><svg data-i="bell"></svg>Avisos<em id="badge" hidden></em></button>
+  <button data-go="ficha"><svg data-i="car"></svg>Coche</button>
+</div></nav>
+<div id="sheet" class="sheet" aria-hidden="true"><div class="sheet-bg"></div><div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true"></div></div>
+<div id="dlg" class="dlg"></div>
+<div id="lb" class="lb" data-act="closeLb"><img alt="Foto ampliada"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/report.js"></script>
+<script src="js/forms.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
