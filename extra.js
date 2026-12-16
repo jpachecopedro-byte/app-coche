@@ -111,7 +111,7 @@ V.inicio = () => {
    ${last ? `<div class="kmpair"><div><span>Reales (los tuyos)</span><b>${fKm(last.km)}</b><small>${fDate(last.date)} · ${SRC[last.src][0].toLowerCase()}</small></div><div><span>Aproximados hoy</span><b>${fKm(ki.est)}</b><small>${ki.add >= 1 ? `<span class="up">+${fKm(ki.add)}</span> ${srcTxt}` : 'sin viajes desde entonces'}</small></div></div>` : '<p class="odo-meta">Míralo en el cuadro del coche y ponlo aquí. A partir de ahí lo calculo yo.</p>'}
    <div class="row2"><span></span><button class="btn" data-act="newOdo">${I('gauge')}${last ? 'Poner km reales' : 'Poner los km'}</button></div>
   </div></div>
-  <div class="sec">${secH('Resumen')}${perBar()}
+  <div class="sec">${secH('Resumen', `<button class="lnk" data-act="resetCount">${I('clock')} Reiniciar km</button>`)}${c.countFrom ? `<p class="hint">Km contados desde el ${fDate(c.countFrom)}. <button class="lnk" data-act="undoReset">Quitar reinicio</button></p>` : ''}${perBar()}
   ${figs([['Km recorridos', fKm(pk.aprox), PER_TXT[R.per], 'aprox'], ['Gasto', fEur(cc.total, 0), `Gasolina ${fEur(cc.fuel, 0)} · taller ${fEur(cc.maint, 0)}`, 'gasto'], ['Coste por km', pk.aprox > 50 && cc.total ? fN(cc.total / pk.aprox, 3) + ' €' : '—', pk.aprox > 50 && cc.total ? `${fEur(cc.total / pk.aprox * 100, 0)} cada 100 km` : 'Faltan datos', 'costekm'], ['Repostajes', fN(fs.list.length), fs.liters ? `${fN(fs.liters, 0)} litros` : '']])}
   <div class="grid2" style="margin-top:10px">
    <div class="panel"><h3>Consumo medio ${qi('consumo')}</h3>${gaugeSVG(fs.avg, 3, 11)}<div class="gval"><b>${fs.avg ? fN(fs.avg, 1) : '—'}</b><span>L/100 km</span></div><p class="pmeta">${fs.avg ? PER_TXT[R.per] : 'Faltan dos llenados en este periodo'}</p></div>
