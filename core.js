@@ -128,7 +128,7 @@ function readings(c) {
   // mismo día: manda el orden en que se apuntaron (at); si no hay hora, el de más km
   return r.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ((a.at || 0) - (b.at || 0)) || (a.km - b.km));
 }
-const lastExact = c => { const r = readings(c).filter(x => x.date <= today()); return r.length ? r[r.length - 1] : null; };
+const lastExact = c => { const r = readings(c).filter(x => x.date <= today()); let top = -Infinity; const ok = r.filter(x => { const bad = x.km < top - 1000; if (!bad) top = Math.max(top, x.km); return !bad; }); return ok.length ? ok[ok.length - 1] : null; };
 const FREQ = { daily: 'Todos los días', weekdays: 'De lunes a viernes', days: 'Días concretos', weekly: 'Veces por semana', monthly: 'Veces al mes' };
 // «X veces por semana/mes»: se cuentan viajes enteros en días fijos repartidos, no una media diaria
 const weeklyDays = n => { n = clamp(Math.round(n || 1), 1, 7); const order = [5, 2, 0, 4, 6, 3, 1]; return order.slice(0, n); };

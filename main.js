@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '5.4';
-const NOVEDADES = 'Al poner los km reales puedes marcarlos como corrección para que no cuenten como recorridos.';
+const APP_VERSION = '5.5';
+const NOVEDADES = 'Km recorridos más fiables y botón para reiniciar el contador (Km › Recorridos).';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();
@@ -91,6 +91,8 @@ const ACT = {
   skipTrip: b => { const t = S.trips.find(x => x.id === b.dataset.id); t.skip = [...new Set([...(t.skip || []), b.dataset.d])]; save(); render(true); toast('Marcado como no hecho'); },
   unskipTrip: b => { const t = S.trips.find(x => x.id === b.dataset.id); t.skip = (t.skip || []).filter(x => x !== b.dataset.d); save(); render(true); },
   logOnDay: b => openLog(null, null, b.dataset.d),
+  resetCount: async () => { if (!await ask('¿Reiniciar el contador de km recorridos? Empezará a contar desde ahora. No se borra nada: tus viajes, repostajes y lecturas se quedan.', 'Reiniciar')) return; const c = car(); c.countFrom = today(); c.countAt = Date.now(); save(); render(true); toast('Contador reiniciado'); },
+  undoReset: () => { const c = car(); delete c.countFrom; delete c.countAt; save(); render(true); },
   logTplOnDay: b => openLog(null, S.trips.find(x => x.id === b.dataset.id), b.dataset.d),
   undoTripToday: async b => { const l = S.log.find(x => x.tplId === b.dataset.id && x.date === today()); if (!l || !await ask('¿Quitar el viaje de hoy del diario? Luego puedes volver a marcarlo.', 'Quitar')) return; S.log = S.log.filter(x => x !== l); save(); render(true); toast('Quitado. Si ya pusiste los km de antes de salir, vuelve a pulsar «Hecho hoy»'); },
   delLog: async b => { if (!await ask('¿Borrar este viaje del diario?', 'Borrar', true)) return; S.log = S.log.filter(x => x.id !== b.dataset.id); commit(); },

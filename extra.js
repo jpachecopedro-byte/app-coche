@@ -28,18 +28,24 @@ function tripsInRange(c, from, to) {
   for (let d = from; d <= to; d = addDays(d, 1)) if (d !== T) ts.forEach(t => k += tripOnDay(t, d)); // hoy solo cuenta lo marcado como hecho
   byCar(S.log, c.id).forEach(l => {
     if (l.date < from || l.date > to) return;
+    if (c.countFrom && l.date === c.countFrom && (l.at || 0) <= (c.countAt || 0)) return; // apuntado antes de reiniciar
     const tpl = l.tplId && S.trips.find(x => x.id === l.tplId);
     if (l.date === T || !(tpl && tpl.active !== false && tripOnDay(tpl, l.date) > 0)) k += logKm(l);
   });
   return k;
 }
 function periodKm(c, from, to) {
+  if (c.countFrom && from < c.countFrom) from = c.countFrom; // contador reiniciado
   const r = readings(c).filter(x => x.date <= to);
   let real = 0;
   if (r.length) {
-    // suma tramo a tramo; las correcciones y el primer día solo ajustan el número, no cuentan como recorrido
-    const first = r[0].date;
-    for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i]; if (b.date < from || b.date === first || b.fix) continue; if (b.km > a.km) real += b.km - a.km; }
+    // suma tramo a tramo sobre el máximo visto: un número mal escrito (más bajo) no infla nada;
+    // las correcciones, el primer día y lo anterior a un reinicio solo ajustan el número
+    const first = r[0].date; let top = r[0].km;
+    for (let i = 1; i < r.length; i++) {
+      const b = r[i], before = c.countFrom && (b.date < c.countFrom || (b.date === c.countFrom && (b.at || 0) <= (c.countAt || 0)));
+      if (b.km > top) { if (!(b.date < from || b.date === first || b.fix || before)) real += b.km - top; top = b.km; }
+    }
   }
   const start = r.length && r[0].date > from ? r[0].date : from; // no cuento días antes de empezar a llevar el coche
   const trips = tripsInRange(c, byCar(S.trips, c.id).length || byCar(S.log, c.id).length ? (r.length ? start : from) : from, to);
