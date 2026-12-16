@@ -205,12 +205,14 @@ function openOdo(id) {
   <p class="sub">${ki.last ? `Último dato: ${fKm(ki.last.km)} (${fDate(ki.last.date)})${ki.est && ki.add >= 1 ? ` · estimado hoy ${fKm(ki.est)}` : ''}` : ''}</p>
   <div class="g2">${fld('od-km', 'Km que marca el coche', numI('od-km', o ? o.km : '', 'step="1" required autofocus'))}${fld('od-date', 'Fecha', inp('od-date', o ? o.date : today(), 'date', 'required'))}</div>
   ${fld('od-note', 'Nota (opcional)', inp('od-note', o ? o.note : ''))}
+  ${tog('od-fix', o ? o.fix : false, 'Es una corrección: no son km que acabe de hacer')}
+  <p class="hint">Márcalo si el número de antes estaba mal o llevabas tiempo sin apuntar: se actualiza el cuentakilómetros pero no se cuenta como km recorridos.</p>
   <p class="hint">Los viajes que marques como hechos hoy <b>después</b> de guardar estos km se sumarán. Los que marcaste antes se dan por incluidos.</p>
   ${actions('delOdo', o?.id)}</form>`);
 }
 function saveOdo(f) {
   const id = f.dataset.id, km = num(val(f, 'od-km')); if (km == null) { toast('Pon los km'); return false; }
-  const o = { km, date: val(f, 'od-date'), note: val(f, 'od-note') };
+  const o = { km, date: val(f, 'od-date'), note: val(f, 'od-note'), fix: val(f, 'od-fix') };
   if (id) Object.assign(S.odo.find(x => x.id === id), o); else S.odo.push({ id: uid(), carId: car().id, ...o, at: Date.now() });
   toast('Km actualizados'); return true;
 }

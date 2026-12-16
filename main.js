@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '5.3';
-const NOVEDADES = 'En los repostajes solo es obligatorio el importe en €.';
+const APP_VERSION = '5.4';
+const NOVEDADES = 'Al poner los km reales puedes marcarlos como corrección para que no cuenten como recorridos.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();
@@ -151,6 +151,10 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('sh
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#lb').classList.contains('open')) $('#lb').classList.remove('open'); else if ($('#sheet').classList.contains('open')) closeSheet(); } });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
+  if (f.dataset.form === 'odo' && !f.elements['od-fix'].checked) {
+    const c = car(), ki = kmInfo(c), km = num(f.elements['od-km'].value), ref = ki.est ?? ki.last?.km;
+    if (km != null && ref != null && km - ref > 1000 && !f._asked) { f._asked = true; ask(`Son ${fKm(km - ref)} más de lo que calculaba. ¿Es una corrección (el número de antes estaba mal o llevabas tiempo sin apuntar)?`, 'Sí, es corrección').then(r => { if (r) f.elements['od-fix'].checked = true; f.requestSubmit(); }); return; }
+  }
   const ok = { car: saveCar, fuel: saveFuel, maint: saveMaint, odo: saveOdo, trip: saveTrip, log: saveLog, task: saveTask, type: saveType, doc: saveDoc, bulk: saveBulk }[f.dataset.form](f);
   if (ok) { const isNewCar = f.dataset.form === 'car' && !f.dataset.id; commit(); if (isNewCar) go('inicio'); }
 });

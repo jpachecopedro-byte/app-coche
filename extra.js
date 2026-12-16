@@ -37,10 +37,9 @@ function periodKm(c, from, to) {
   const r = readings(c).filter(x => x.date <= to);
   let real = 0;
   if (r.length) {
-    const first = r[0].date, baseList = r.filter(x => x.date < from), setup = r.filter(x => x.date === first);
-    const base = baseList.length ? baseList[baseList.length - 1] : setup[setup.length - 1];
-    const end = r[r.length - 1];
-    if (end.km > base.km && end.date >= from) real = end.km - base.km;
+    // suma tramo a tramo; las correcciones y el primer día solo ajustan el número, no cuentan como recorrido
+    const first = r[0].date;
+    for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i]; if (b.date < from || b.date === first || b.fix) continue; if (b.km > a.km) real += b.km - a.km; }
   }
   const start = r.length && r[0].date > from ? r[0].date : from; // no cuento días antes de empezar a llevar el coche
   const trips = tripsInRange(c, byCar(S.trips, c.id).length || byCar(S.log, c.id).length ? (r.length ? start : from) : from, to);

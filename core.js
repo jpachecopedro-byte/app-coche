@@ -121,7 +121,7 @@ const newCar = o => ({ id: uid(), engineCode: '', torque: null, drive: '', euro:
 function readings(c) {
   const r = [];
   if (c.initKm != null && c.initDate) r.push({ date: c.initDate, km: c.initKm, src: 'init', id: 'init', at: c.initAt || 0 });
-  byCar(S.odo, c.id).forEach(o => r.push({ date: o.date, km: o.km, src: 'odo', id: o.id, at: o.at, note: o.note }));
+  byCar(S.odo, c.id).forEach(o => r.push({ date: o.date, km: o.km, src: 'odo', id: o.id, at: o.at, note: o.note, fix: !!o.fix }));
   byCar(S.fuel, c.id).forEach(f => f.km != null && r.push({ date: f.date, km: f.km, src: 'fuel', id: f.id, at: f.at }));
   byCar(S.maint, c.id).forEach(m => m.km != null && r.push({ date: m.date, km: m.km, src: 'maint', id: m.id, at: m.at }));
   byCar(S.log, c.id).forEach(l => l.endKm != null && r.push({ date: l.date, km: l.endKm, src: 'log', id: l.id, at: l.at }));
