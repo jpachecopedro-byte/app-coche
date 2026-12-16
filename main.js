@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '5.6';
-const NOVEDADES = 'Botón «Reiniciar km» en el Resumen del Inicio y en Km.';
+const APP_VERSION = '5.7';
+const NOVEDADES = 'Los mantenimientos marcados como gratis ya no cuentan como gasto.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();

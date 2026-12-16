@@ -42,15 +42,15 @@ function buildReport(cfg) {
   }
   if (want('maint')) {
     const L = S.maint.filter(m => inR(m) && match(m.title, m.shop, m.notes, (m.types || []).map(id => typeOf(id)?.name).join(' ')) && (!cfg.task || (m.types || []).includes(cfg.task))).sort(sortD);
-    const eur = L.reduce((s, m) => s + (m.cost || 0), 0), cat = {};
-    L.forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + (m.cost || 0); });
+    const eur = L.reduce((s, m) => s + mCost(m), 0), cat = {};
+    L.forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + mCost(m); });
     secs.push({ key: 'maint', title: 'Mantenimientos', count: L.length,
       kpis: [['Intervenciones', fN(L.length)], ['Gasto', fEur(eur)], ['Coste medio', L.length ? fEur(eur / L.length) : '—'], ['Facturas con foto', fN(L.filter(m => (m.photos || []).length).length)]],
       bars: Object.entries(cat).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v })),
       cols: [...(many ? ['Coche'] : []), 'Fecha', 'Km', 'Trabajo', 'Taller', 'Coste €', 'Notas'], num: [0, 0, 1, 0, 0, 1, 0].slice(many ? 0 : 1),
-      rows: L.map(m => [...(many ? [cn(m.carId)] : []), fDS(m.date), fN(m.km), m.title || '', m.shop || '', fN(m.cost, 2), m.notes || '']),
+      rows: L.map(m => [...(many ? [cn(m.carId)] : []), fDS(m.date), fN(m.km), m.title || '', m.shop || '', m.free ? 'Gratis' : fN(m.cost, 2), m.notes || '']),
       photos: L.filter(m => (m.photos || []).length).map(m => ({ t: `${fDate(m.date, true)} · ${m.title || ''}`, p: m.photos })),
-      raw: L.map(m => ({ Tipo: 'Mantenimiento', Coche: cn(m.carId), Fecha: m.date, Km: m.km ?? '', Trabajo: m.title || '', Lugar: m.shop || '', 'Coste €': m.cost ?? '', Fotos: (m.photos || []).length, Notas: m.notes || '' })) });
+      raw: L.map(m => ({ Tipo: 'Mantenimiento', Coche: cn(m.carId), Fecha: m.date, Km: m.km ?? '', Trabajo: m.title || '', Lugar: m.shop || '', 'Coste €': m.free ? 0 : (m.cost ?? ''), Fotos: (m.photos || []).length, Notas: m.notes || '' })) });
   }
   if (want('trips')) {
     const L = S.log.filter(l => inR(l) && match(l.from, l.to, l.purpose, l.notes)).sort(sortD);

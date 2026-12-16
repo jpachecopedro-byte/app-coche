@@ -94,7 +94,7 @@ function monthSeries(c, from, to) {
   while (d <= end && out.length < 36) { const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; out.push({ k, x: MES[d.getMonth()], label: `${MESL[d.getMonth()]} ${d.getFullYear()}`, fuel: 0, maint: 0 }); d.setMonth(d.getMonth() + 1); }
   const idx = Object.fromEntries(out.map((o, i) => [o.k, i]));
   const cars = c ? [c] : S.cars;
-  cars.forEach(cc => { byCar(S.fuel, cc.id).forEach(f => { const i = idx[f.date.slice(0, 7)]; if (i != null && f.date >= from && f.date <= to) out[i].fuel += f.total || 0; }); byCar(S.maint, cc.id).forEach(x => { const i = idx[x.date.slice(0, 7)]; if (i != null && x.date >= from && x.date <= to) out[i].maint += x.cost || 0; }); });
+  cars.forEach(cc => { byCar(S.fuel, cc.id).forEach(f => { const i = idx[f.date.slice(0, 7)]; if (i != null && f.date >= from && f.date <= to) out[i].fuel += f.total || 0; }); byCar(S.maint, cc.id).forEach(x => { const i = idx[x.date.slice(0, 7)]; if (i != null && x.date >= from && x.date <= to) out[i].maint += mCost(x); }); });
   return out;
 }
 
@@ -114,14 +114,14 @@ function fuelRow(f, fs) {
 }
 function maintRow(m) {
   const t = typeOf((m.types || [])[0]);
-  return `<button class="row" data-act="maint" data-id="${m.id}"><span class="icobox">${I(t ? t.ic : 'wrench')}</span><span class="row-mid"><b>${esc(m.title || 'Mantenimiento')}</b><small>${fDate(m.date)} · ${fKm(m.km)}${m.shop ? ' · ' + esc(m.shop) : ''}</small>${(m.photos || []).length ? `<span class="minis">${m.photos.slice(0, 4).map(p => `<img data-photo="${esc(p)}" alt="">`).join('')}</span>` : ''}</span><span class="row-end"><b>${fEur(m.cost)}</b>${(m.photos || []).length ? `<span class="clip">${I('cam')}${m.photos.length}</span>` : ''}</span></button>`;
+  return `<button class="row" data-act="maint" data-id="${m.id}"><span class="icobox">${I(t ? t.ic : 'wrench')}</span><span class="row-mid"><b>${esc(m.title || 'Mantenimiento')}</b><small>${fDate(m.date)} · ${fKm(m.km)}${m.shop ? ' · ' + esc(m.shop) : ''}</small>${(m.photos || []).length ? `<span class="minis">${m.photos.slice(0, 4).map(p => `<img data-photo="${esc(p)}" alt="">`).join('')}</span>` : ''}</span><span class="row-end"><b>${m.free ? "Gratis" : fEur(m.cost)}</b>${(m.photos || []).length ? `<span class="clip">${I('cam')}${m.photos.length}</span>` : ''}</span></button>`;
 }
 function activityRows(c, n) {
   const a = [...byCar(S.fuel, c.id).map(o => ({ d: o.date, k: 'fuel', o })), ...byCar(S.maint, c.id).map(o => ({ d: o.date, k: 'maint', o })), ...byCar(S.odo, c.id).map(o => ({ d: o.date, k: 'odo', o })), ...byCar(S.log, c.id).map(o => ({ d: o.date, k: 'log', o }))].sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0).slice(0, n);
   if (!a.length) return emptyBox('Todavía no hay movimientos. Usa el botón + para apuntar el primero.');
   return `<div class="list">${a.map(({ k, o }) => {
     if (k === 'fuel') return `<button class="row" data-act="fuel" data-id="${o.id}"><span class="icobox b">${I('fuel')}</span><span class="row-mid"><b>Repostaje · ${esc(o.station || '')}</b><small>${fDate(o.date)} · ${fN(o.liters, 1)} L</small></span><span class="row-end"><b>${fEur(o.total)}</b></span></button>`;
-    if (k === 'maint') return `<button class="row" data-act="maint" data-id="${o.id}"><span class="icobox">${I('wrench')}</span><span class="row-mid"><b>${esc(o.title)}</b><small>${fDate(o.date)}${o.shop ? ' · ' + esc(o.shop) : ''}</small></span><span class="row-end"><b>${fEur(o.cost)}</b></span></button>`;
+    if (k === 'maint') return `<button class="row" data-act="maint" data-id="${o.id}"><span class="icobox">${I('wrench')}</span><span class="row-mid"><b>${esc(o.title)}</b><small>${fDate(o.date)}${o.shop ? ' · ' + esc(o.shop) : ''}</small></span><span class="row-end"><b>${o.free ? "Gratis" : fEur(o.cost)}</b></span></button>`;
     if (k === 'log') return `<button class="row" data-act="log" data-id="${o.id}"><span class="icobox n">${I('route')}</span><span class="row-mid"><b>Viaje a ${esc(o.to || '—')}</b><small>${fDate(o.date)}${o.purpose ? ' · ' + esc(o.purpose) : ''}</small></span><span class="row-end"><b>${fKm(logKm(o))}</b></span></button>`;
     return `<button class="row" data-act="odo" data-id="${o.id}"><span class="icobox n">${I('gauge')}</span><span class="row-mid"><b>Lectura de km</b><small>${fDate(o.date)}${o.note ? ' · ' + esc(o.note) : ''}</small></span><span class="row-end"><b>${fKm(o.km)}</b></span></button>`;
   }).join('')}</div>`;
@@ -198,9 +198,9 @@ V.taller = () => {
     body = `${perBar()}<label class="f" for="tq"><span>Buscar</span><input id="tq" data-live="q" type="search" placeholder="Aceite, frenos, nombre del taller…" value="${esc(R.q)}"></label>
     <div class="list" style="margin-top:12px">${list.length ? list.map(maintRow).join('') : emptyBox(q ? 'No hay nada con ese texto.' : every.length ? 'Nada en este periodo.' : 'Apunta tu primer paso por el taller y guarda la foto de la factura.', q ? '' : every.length ? `<button class="btn ghost" data-act="per" data-p="all">Ver todo</button>` : `<button class="btn" data-act="newMaint">${I('plus')}Nuevo mantenimiento</button>`)}</div>`;
   } else {
-    const cat = {}; all.forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + (m.cost || 0); });
-    const shop = {}; all.forEach(m => { if (m.shop) { shop[m.shop] = shop[m.shop] || { n: 0, e: 0 }; shop[m.shop].n++; shop[m.shop].e += m.cost || 0; } });
-    const tot = all.reduce((s, m) => s + (m.cost || 0), 0), yc = all.filter(m => m.date.startsWith(y)).reduce((s, m) => s + (m.cost || 0), 0);
+    const cat = {}; all.forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + mCost(m); });
+    const shop = {}; all.forEach(m => { if (m.shop) { shop[m.shop] = shop[m.shop] || { n: 0, e: 0 }; shop[m.shop].n++; shop[m.shop].e += mCost(m); } });
+    const tot = all.reduce((s, m) => s + mCost(m), 0), yc = all.filter(m => m.date.startsWith(y)).reduce((s, m) => s + mCost(m), 0);
     const ms = monthSeries(c, addMonths(today().slice(0, 8) + '01', -11), today()).map(x => ({ ...x, fuel: 0 }));
     body = `${perBar()}${figs([['Gastado', fEur(tot, 0), PER_TXT[R.per]], ['Visitas', fN(all.length), PER_TXT[R.per]], ['Coste medio', all.length ? fEur(tot / all.length, 0) : '—', 'por visita'], ['Última visita', all[0] ? fDate(all[0].date) : '—', all[0] ? esc(all[0].shop || '') : '']])}
     <div class="panel" style="margin-top:12px"><h3>Taller en los últimos 12 meses (€)</h3>${chart('bars', ms, { keys: [['maint', 'Taller', 'b2']], label: 'Gasto de taller por mes' })}</div>
@@ -365,7 +365,7 @@ V.stats = () => {
   const nMonths = Math.max(1, ms.length);
   const st = {}; fs.list.forEach(f => { const k = (f.station || 'Sin nombre').trim(); st[k] = st[k] || { n: 0, l: 0, e: 0 }; st[k].n++; st[k].l += f.liters || 0; st[k].e += f.total || 0; });
   const stRows = Object.entries(st).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([l, v]) => ({ l, v: v.n, s: `${fN(v.e / v.l, 3)} €/L` }));
-  const cat = {}; byCar(S.maint, c.id).filter(m => m.date >= from).forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + (m.cost || 0); });
+  const cat = {}; byCar(S.maint, c.id).filter(m => m.date >= from).forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + mCost(m); });
   const catRows = Object.entries(cat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([l, v]) => ({ l, v }));
   const pr = fs.list.filter(f => f.price).map(f => ({ x: fDate(f.date), y: f.price, tip: `${fN(f.price, 3)} €/L`, sub: `${fDate(f.date)} · ${f.station || ''}` }));
   return `${head('Estadísticas')}

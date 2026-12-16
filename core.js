@@ -200,10 +200,12 @@ function fuelStats(c, from, to) {
   const lastC = [...f].reverse().find(x => cons[x.id]);
   return { list: f, all, cons, avg: td ? tl / td * 100 : null, best: vals.length ? Math.min(...vals) : null, worst: vals.length ? Math.max(...vals) : null, last: lastC ? cons[lastC.id].c : null, liters, cost, avgPrice: liters ? costL / liters : null, lastPrice: [...f].reverse().find(x => x.price)?.price ?? null };
 }
+// Lo que cuenta como gasto en el taller (lo que salió gratis no cuenta)
+const mCost = m => m.free ? 0 : (m.cost || 0);
 function costs(c, from, to) {
   const inR = x => (!from || x.date >= from) && (!to || x.date <= to);
   const fuel = byCar(S.fuel, c.id).filter(inR).reduce((s, x) => s + (x.total || 0), 0);
-  const maint = byCar(S.maint, c.id).filter(inR).reduce((s, x) => s + (x.cost || 0), 0);
+  const maint = byCar(S.maint, c.id).filter(inR).reduce((s, x) => s + mCost(x), 0);
   return { fuel, maint, total: fuel + maint };
 }
 function kmRange(c, from, to) { const r = readings(c).filter(x => (!from || x.date >= from) && (!to || x.date <= to)); return r.length > 1 ? r[r.length - 1].km - r[0].km : 0; }

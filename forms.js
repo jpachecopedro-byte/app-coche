@@ -160,6 +160,8 @@ function openMaint(id, pre = []) {
   ${fld('mt-title', 'Título', inp('mt-title', m ? m.title : '', 'text', 'placeholder="Se rellena solo con lo que marques"'))}
   <div class="g2">${fld('mt-shop', 'Taller', inp('mt-shop', m ? m.shop : '', 'text', `list="mt-shl" autocomplete="off"`))}${fld('mt-cost', 'Coste €', numI('mt-cost', m ? m.cost : ''))}</div>
   <datalist id="mt-shl">${[...new Set(S.maint.map(x => x.shop).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+  ${tog('mt-free', m ? m.free : false, 'Me salió gratis (no cuenta como gasto)')}
+  <p class="hint">Puedes dejar el coste en blanco o poner lo que habría costado: si está marcado como gratis, no se suma a tus gastos.</p>
   ${fld('mt-notes', 'Comentarios', txa('mt-notes', m ? m.notes : '', 'Marca del aceite, piezas, lo que te dijo el mecánico…'))}
   <div class="f"><span>Fotos de la factura</span>${thumbs()}</div>
   ${actions('delMaint', m?.id)}</form>`);
@@ -167,7 +169,7 @@ function openMaint(id, pre = []) {
 function saveMaint(f) {
   const id = f.dataset.id, tk = $$('input[name="mt-tk"]:checked', f).map(x => x.value), km = num(val(f, 'mt-km')), date = val(f, 'mt-date');
   const title = val(f, 'mt-title') || tk.map(x => typeOf(x)?.name).filter(Boolean).join(' + ') || 'Mantenimiento';
-  const o = { date, km, types: tk, title, shop: val(f, 'mt-shop'), cost: num(val(f, 'mt-cost')), notes: val(f, 'mt-notes'), photos: [...FM.photos] };
+  const o = { date, km, types: tk, title, shop: val(f, 'mt-shop'), cost: num(val(f, 'mt-cost')), free: val(f, 'mt-free'), notes: val(f, 'mt-notes'), photos: [...FM.photos] };
   let carId = car().id;
   if (id) { const m = S.maint.find(x => x.id === id); carId = m.carId; (m.photos || []).filter(p => !o.photos.includes(p)).forEach(p => Store.del('photos', p)); Object.assign(m, o); }
   else S.maint.push({ id: uid(), carId, ...o, at: Date.now() });
@@ -178,7 +180,7 @@ function saveMaint(f) {
 function openMaintDetail(id) {
   const m = S.maint.find(x => x.id === id); if (!m) return; FM.detail = id;
   sheet(`${shHead(esc(m.title || 'Mantenimiento'))}<p class="sub">${fDate(m.date, true)} · ${fKm(m.km)}</p>
-  <div class="big-find">${fEur(m.cost)}</div>
+  <div class="big-find">${m.free ? 'Gratis' : fEur(m.cost)}</div>${m.free && m.cost ? `<p class="hint">Habría costado ${fEur(m.cost)}</p>` : ''}
   ${(m.types || []).length ? `<div class="picks">${m.types.map(typeOf).filter(Boolean).map(t => `<span class="pick"><span>${I(t.ic)}${esc(t.name)}</span></span>`).join('')}</div>` : ''}
   <dl class="kv">${m.shop ? `<dt>Taller</dt><dd>${esc(m.shop)}</dd>` : ''}${m.notes ? `<dt>Notas</dt><dd style="white-space:pre-wrap">${esc(m.notes)}</dd>` : ''}</dl>
   ${secH('Facturas y fotos')}<div class="photos">${(m.photos || []).map(p => `<img data-photo="${esc(p)}" alt="Factura" data-act="lb" data-id="${esc(p)}">`).join('')}<label class="addph" style="width:auto;height:auto;aspect-ratio:1">${I('cam')}<span>Añadir</span><input type="file" accept="image/*" multiple data-ph="maintDetail"></label></div>
