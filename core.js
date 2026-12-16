@@ -186,18 +186,19 @@ function kmInfo(c) {
 
 /* ===================== Consumo y gastos ===================== */
 function fuelStats(c, from, to) {
-  const all = byCar(S.fuel, c.id).slice().sort((a, b) => a.km - b.km || (a.date < b.date ? -1 : 1));
+  const all = byCar(S.fuel, c.id).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || ((a.km ?? 0) - (b.km ?? 0)));
   let lf = -1, acc = 0; const cons = {};
   all.forEach((x, i) => {
-    if (lf >= 0) acc += x.liters || 0;
+    if (x.km == null || !x.liters) { lf = -1; acc = 0; return; } // sin km o sin litros no se puede calcular este tramo
+    if (lf >= 0) acc += x.liters;
     if (x.full) { if (lf >= 0) { const d = x.km - all[lf].km; if (d > 0 && acc > 0) cons[x.id] = { c: acc / d * 100, d, l: acc }; } lf = i; acc = 0; }
   });
   const f = all.filter(x => (!from || x.date >= from) && (!to || x.date <= to));
   let tl = 0, td = 0; f.forEach(x => { if (cons[x.id]) { tl += cons[x.id].l; td += cons[x.id].d; } });
   const vals = f.filter(x => cons[x.id]).map(x => cons[x.id].c);
-  const liters = f.reduce((s, x) => s + (x.liters || 0), 0), cost = f.reduce((s, x) => s + (x.total || 0), 0);
+  const liters = f.reduce((s, x) => s + (x.liters || 0), 0), cost = f.reduce((s, x) => s + (x.total || 0), 0), costL = f.filter(x => x.liters).reduce((s, x) => s + (x.total || 0), 0);
   const lastC = [...f].reverse().find(x => cons[x.id]);
-  return { list: f, all, cons, avg: td ? tl / td * 100 : null, best: vals.length ? Math.min(...vals) : null, worst: vals.length ? Math.max(...vals) : null, last: lastC ? cons[lastC.id].c : null, liters, cost, avgPrice: liters ? cost / liters : null, lastPrice: f.length ? f[f.length - 1].price : null };
+  return { list: f, all, cons, avg: td ? tl / td * 100 : null, best: vals.length ? Math.min(...vals) : null, worst: vals.length ? Math.max(...vals) : null, last: lastC ? cons[lastC.id].c : null, liters, cost, avgPrice: liters ? costL / liters : null, lastPrice: [...f].reverse().find(x => x.price)?.price ?? null };
 }
 function costs(c, from, to) {
   const inR = x => (!from || x.date >= from) && (!to || x.date <= to);

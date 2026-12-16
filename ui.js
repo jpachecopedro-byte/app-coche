@@ -110,7 +110,7 @@ function taskRow(o) {
 }
 function fuelRow(f, fs) {
   const k = fs.cons[f.id], cmp = k && fs.avg ? (k.c < fs.avg * .97 ? 'good' : k.c > fs.avg * 1.03 ? 'bad' : '') : '';
-  return `<button class="row" data-act="fuel" data-id="${f.id}">${dateBox(f.date)}<span class="row-mid"><b>${esc(f.station || 'Gasolinera')}</b><small>${fN(f.liters, 2)} L · ${fN(f.price, 3)} €/L · ${fKm(f.km)}${f.full ? '' : ' · parcial'}</small></span><span class="row-end"><b>${fEur(f.total)}</b>${k ? `<span class="cons ${cmp}">${fN(k.c, 1)} L/100</span>` : ''}</span></button>`;
+  return `<button class="row" data-act="fuel" data-id="${f.id}">${dateBox(f.date)}<span class="row-mid"><b>${esc(f.station || 'Gasolinera')}</b><small>${[f.liters ? fN(f.liters, 2) + ' L' : '', f.price ? fN(f.price, 3) + ' €/L' : '', f.km != null ? fKm(f.km) : '', f.full ? '' : 'parcial'].filter(Boolean).join(' · ') || 'Solo importe'}</small></span><span class="row-end"><b>${fEur(f.total)}</b>${k ? `<span class="cons ${cmp}">${fN(k.c, 1)} L/100</span>` : ''}</span></button>`;
 }
 function maintRow(m) {
   const t = typeOf((m.types || [])[0]);
@@ -176,7 +176,7 @@ V.repostajes = () => {
     <div style="margin-top:8px">${list.length ? `<div class="list">${html}</div>` : fs.all.length ? emptyBox('No hay repostajes en este periodo.', `<button class="btn ghost" data-act="per" data-p="all">Ver todos</button>`) : emptyBox('Apunta tu primer repostaje: km, litros, precio y gasolinera. Con dos llenados te calculo el consumo.', `<button class="btn" data-act="newFuel">${I('plus')}Nuevo repostaje</button>`)}</div>`;
   } else {
     const cd = fs.list.filter(f => fs.cons[f.id]).slice(-24).map(f => ({ x: fDate(f.date), y: fs.cons[f.id].c, tip: `${fN(fs.cons[f.id].c, 1)} L/100 km`, sub: `${fDate(f.date)} · ${fKm(fs.cons[f.id].d)} recorridos` }));
-    const pr = fs.list.slice(-30).map(f => ({ x: fDate(f.date), y: f.price, tip: `${fN(f.price, 3)} €/L`, sub: `${fDate(f.date)} · ${f.station || ''}` }));
+    const pr = fs.list.filter(f => f.price).slice(-30).map(f => ({ x: fDate(f.date), y: f.price, tip: `${fN(f.price, 3)} €/L`, sub: `${fDate(f.date)} · ${f.station || ''}` }));
     const st = {}; fs.list.forEach(f => { const k = (f.station || 'Sin nombre').trim(); st[k] = st[k] || { n: 0, l: 0, e: 0 }; st[k].n++; st[k].l += f.liters || 0; st[k].e += f.total || 0; });
     const stRows = Object.entries(st).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([l, v]) => ({ l, v: v.n, s: `${fN(v.e / v.l, 3)} €/L` }));
     body = `${perBar()}${figs([['Consumo medio', fs.avg ? fN(fs.avg, 1) : '—', 'L/100 km', 'consumo'], ['Último depósito', fs.last ? fN(fs.last, 1) : '—', 'L/100 km'], ['Mejor / peor', fs.best ? `${fN(fs.best, 1)} / ${fN(fs.worst, 1)}` : '—', 'L/100 km'], ['Precio medio', fs.avgPrice ? fN(fs.avgPrice, 3) : '—', '€/L']])}
@@ -287,7 +287,7 @@ V.avisos = () => {
 };
 function calEvents(c, from, to) {
   const ev = {}, add = (d, e) => { if (d >= from && d <= to) (ev[d] = ev[d] || []).push(e); };
-  byCar(S.fuel, c.id).forEach(f => add(f.date, { t: 'fuel', l: `Repostaje · ${fN(f.liters, 1)} L · ${fEur(f.total)}`, act: 'fuel', id: f.id }));
+  byCar(S.fuel, c.id).forEach(f => add(f.date, { t: 'fuel', l: `Repostaje · ${f.liters ? fN(f.liters, 1) + " L · " : ""}${fEur(f.total)}`, act: 'fuel', id: f.id }));
   byCar(S.maint, c.id).forEach(m => add(m.date, { t: 'maint', l: m.title || 'Mantenimiento', act: 'maint', id: m.id }));
   byCar(S.log, c.id).forEach(l => add(l.date, { t: 'trip', l: `Viaje a ${l.to || '—'} · ${fKm(logKm(l))}`, act: 'log', id: l.id }));
   tasksInfo(c).forEach(o => {
@@ -367,7 +367,7 @@ V.stats = () => {
   const stRows = Object.entries(st).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([l, v]) => ({ l, v: v.n, s: `${fN(v.e / v.l, 3)} €/L` }));
   const cat = {}; byCar(S.maint, c.id).filter(m => m.date >= from).forEach(m => { const t = typeOf((m.types || [])[0]); const k = t ? t.name : (m.title || 'Otros'); cat[k] = (cat[k] || 0) + (m.cost || 0); });
   const catRows = Object.entries(cat).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([l, v]) => ({ l, v }));
-  const pr = fs.list.map(f => ({ x: fDate(f.date), y: f.price, tip: `${fN(f.price, 3)} €/L`, sub: `${fDate(f.date)} · ${f.station || ''}` }));
+  const pr = fs.list.filter(f => f.price).map(f => ({ x: fDate(f.date), y: f.price, tip: `${fN(f.price, 3)} €/L`, sub: `${fDate(f.date)} · ${f.station || ''}` }));
   return `${head('Estadísticas')}
   <div class="sec">${perBar()}
   <div class="big-find">${fEur(cc.total, 0)}</div><p class="sub">gastados ${rl}: combustible ${fEur(cc.fuel, 0)} y taller ${fEur(cc.maint, 0)}</p>

@@ -102,9 +102,9 @@ function openFuel(id) {
   const st = [...new Set(S.fuel.map(x => x.station).filter(Boolean))];
   FM.ord = [];
   sheet(`<form data-form="fuel" data-id="${f ? f.id : ''}">${shHead(f ? 'Editar repostaje' : 'Repostaje')}
-  <div class="g2">${fld('fu-date', 'Fecha', inp('fu-date', f ? f.date : today(), 'date', 'required'))}${fld('fu-km', 'Km del cuentakilómetros', numI('fu-km', f ? f.km : '', `step="1" required placeholder="${ki.est ? Math.round(ki.est) : ''}"`), `<span id="fu-kmh">${ki.est ? 'Estimado hoy: ' + fKm(ki.est) : ''}</span>`)}</div>
-  <div class="g3">${fld('fu-l', 'Litros', numI('fu-l', f ? f.liters : '', 'data-calc="l"'))}${fld('fu-p', 'Precio €/L', numI('fu-p', f ? f.price : '', 'step="0.001" data-calc="p"'))}${fld('fu-t', 'Total €', numI('fu-t', f ? f.total : '', 'data-calc="t"'))}</div>
-  <p class="hint">Rellena dos de los tres y calculo el que falta.</p>
+  <div class="g2">${fld('fu-date', 'Fecha', inp('fu-date', f ? f.date : today(), 'date', 'required'))}${fld('fu-km', 'Km del cuentakilómetros', numI('fu-km', f ? f.km : '', `step="1" placeholder="${ki.est ? Math.round(ki.est) : ''}"`), `<span id="fu-kmh">${ki.est ? 'Estimado hoy: ' + fKm(ki.est) : ''}</span>`)}</div>
+  <div class="g3">${fld('fu-l', 'Litros', numI('fu-l', f ? f.liters : '', 'data-calc="l"'))}${fld('fu-p', 'Precio €/L', numI('fu-p', f ? f.price : '', 'step="0.001" data-calc="p"'))}${fld('fu-t', 'Total € *', numI('fu-t', f ? f.total : '', 'data-calc="t"'))}</div>
+  <p class="hint">Solo es obligatorio lo que has pagado (€). Con los litros o el precio, además, calculo el consumo; si pones dos de los tres, calculo el que falta.</p>
   ${fld('fu-st', 'Gasolinera', inp('fu-st', f ? f.station : '', 'text', 'list="fu-stl" autocomplete="off" placeholder="Repsol de la entrada del pueblo"'))}<datalist id="fu-stl">${st.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
   ${tog('fu-full', f ? f.full : true, `He llenado el depósito ${qi('lleno')}`)}
   <p class="hint">El consumo exacto se calcula entre dos llenados completos.</p>
@@ -127,7 +127,7 @@ function fuelKmHint() {
 function saveFuel(f) {
   const id = f.dataset.id, km = num(val(f, 'fu-km')); let l = num(val(f, 'fu-l')), p = num(val(f, 'fu-p')), t = num(val(f, 'fu-t'));
   if (l == null && t != null && p) l = round(t / p, 2); if (t == null && l != null && p != null) t = round(l * p, 2); if (p == null && t != null && l) p = round(t / l, 3);
-  if (km == null || !l) { toast('Faltan los km o los litros'); return false; }
+  if (!t) { toast('Pon lo que has pagado (€)'); return false; }
   const o = { date: val(f, 'fu-date'), km, liters: l, price: p, total: t, station: val(f, 'fu-st'), full: val(f, 'fu-full'), range: num(val(f, 'fu-r')), notes: val(f, 'fu-n') };
   if (id) Object.assign(S.fuel.find(x => x.id === id), o); else S.fuel.push({ id: uid(), carId: car().id, ...o, at: Date.now() });
   toast('Repostaje guardado'); return true;

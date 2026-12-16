@@ -4,8 +4,8 @@ const ROUTES = ['check', 'ayuda', 'garaje', 'inicio', 'repostajes', 'taller', 'k
 const CAR_ROUTES = ['inicio', 'repostajes', 'taller', 'km', 'avisos', 'ficha', 'stats', 'check'];
 const inCar = () => CAR_ROUTES.includes(R.tab) && !!car();
 let DL = null;
-const APP_VERSION = '5.2';
-const NOVEDADES = 'En el historial puedes apuntar Trabajo o Instituto en cualquier día con un toque.';
+const APP_VERSION = '5.3';
+const NOVEDADES = 'En los repostajes solo es obligatorio el importe en €.';
 
 function render(keepScroll) {
   CH = {}; chN = 0; applyLook();
