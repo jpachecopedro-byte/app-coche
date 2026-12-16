@@ -446,5 +446,6 @@ function tripHistory(c) {
   <p class="legend">El número de cada día son los km que hiciste. Los habituales de días pasados cuentan solos; si un día no fuiste, márcalo como «No lo hice».</p>
   ${secH(`${DIAL[(sd.getDay() + 6) % 7]} ${sd.getDate()} de ${MESL[sd.getMonth()]}`, `<b>${fKm(dayKm)}</b>`)}
   <div class="list">${it.length ? it.map(row).join('') : emptyBox('Ningún viaje este día.')}</div>
-  <button class="btn ghost block" style="margin-top:10px" data-act="logOnDay" data-d="${sel}">${I('plus')}Añadir un viaje este día</button>`;
+  ${(() => { const have = new Set(it.filter(x => x.k !== 'skip').map(x => x.t ? x.t.id : x.l.tplId)), extra = byCar(S.trips, c.id).filter(t => t.active !== false && !have.has(t.id)); return extra.length ? `<p class="hint" style="margin-top:14px">¿Fuiste a otro sitio de los habituales este día?</p><div class="picks">${extra.map(t => `<button class="pick" data-act="logTplOnDay" data-id="${t.id}" data-d="${sel}"><span>${I('plus')}${esc(t.name || t.to)} · ${fKm((t.km || 0) * (t.round ? 2 : 1))}</span></button>`).join('')}</div>` : ''; })()}
+  <button class="btn ghost block" style="margin-top:10px" data-act="logOnDay" data-d="${sel}">${I('plus')}Añadir otro viaje este día</button>`;
 }
